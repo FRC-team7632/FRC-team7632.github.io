@@ -1,0 +1,788 @@
+/* ==========================================================================
+   FRC Team 7632 (An Kang Robotics Maker) 多風格模板樣式系統
+   內建 5 款可即時切換與永久套用的完整模板：
+   1. blueprint           皇家藍鵲藍圖（深藍 Hero × 亮白工程頁）
+   2. cyber-pit           賽場暗黑遙測（碳黑全站 × 競技橘 × 螢光青）
+   3. magpie-editorial    臺灣藍鵲極簡畫報（純白高留白 × 湖水青 × 山岳朱紅）
+   4. industrial-workshop 工業機加工坊（暖灰圖紙 × 2px 粗黑框 × 工程黃）
+   5. championship-gold   世界賽黑金榮耀（曜石黑 × 香檳金金屬質感）
+   ========================================================================== */
+
+:root {
+  --navy-950: #061021;
+  --navy-900: #0b1f3a;
+  --blue-700: #1d4ed8;
+  --blue-600: #2563eb;
+  --blue-500: #3b82f6;
+  --cyan-400: #38bdf8;
+  --amber-500: #f59e0b;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-600: #475569;
+  --slate-900: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Noto Sans TC", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  background-color: var(--slate-50);
+  color: var(--slate-900);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ==========================================================================
+   模板 1（預設）：blueprint - 皇家藍鵲藍圖
+   ========================================================================== */
+.hero-blueprint {
+  background-color: var(--navy-950);
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.28), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(6, 182, 212, 0.22), transparent 40%),
+    linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.site-navbar {
+  background: rgba(6, 16, 33, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+.nav-link {
+  position: relative;
+  color: #cbd5e1;
+  font-weight: 500;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  padding: 0.45rem 0.62rem;
+  border-radius: 0.5rem;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  background-color: rgba(56, 189, 248, 0.12);
+}
+
+.nav-link.active {
+  color: #ffffff;
+  background-color: rgba(37, 99, 235, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.45);
+}
+
+.tech-card {
+  background: #ffffff;
+  border: 1px solid var(--slate-200);
+  border-radius: 1rem;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.tech-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(37, 99, 235, 0.35);
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.12);
+}
+
+.sponsor-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 1.25rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--slate-200);
+  background: #ffffff;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.sponsor-tile:hover {
+  border-color: var(--blue-500);
+  box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.22);
+  transform: translateY(-2px);
+}
+
+.sponsor-tile img {
+  max-width: 85%;
+  max-height: 70%;
+  object-fit: contain;
+}
+
+.photo-slot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--slate-200);
+  background: linear-gradient(135deg, #0b1f3a 0%, #17345e 100%);
+}
+
+.photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   模板 2：cyber-pit - 賽場暗黑遙測（碳黑全站 × 競技橘 × 螢光青，呼應黑橘隊服）
+   ========================================================================== */
+html[data-theme="cyber-pit"] body {
+  background-color: #070a12 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-theme="cyber-pit"] .site-navbar {
+  background: rgba(7, 10, 18, 0.92);
+  border-bottom: 1px solid rgba(249, 115, 22, 0.35);
+}
+
+html[data-theme="cyber-pit"] .nav-link.active {
+  background-color: rgba(249, 115, 22, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.65);
+  color: #ffedd5;
+}
+
+html[data-theme="cyber-pit"] .nav-link[data-nav="join"] {
+  background-color: #ea580c !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="cyber-pit"] .nav-link[data-nav="join"]:hover {
+  background-color: #f97316 !important;
+}
+
+html[data-theme="cyber-pit"] .hero-blueprint {
+  background-color: #05070d;
+  background-image:
+    radial-gradient(circle at 14% 18%, rgba(249, 115, 22, 0.26), transparent 42%),
+    radial-gradient(circle at 85% 22%, rgba(34, 211, 238, 0.22), transparent 42%),
+    linear-gradient(rgba(34, 211, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(249, 115, 22, 0.045) 1px, transparent 1px);
+  border-bottom: 1px solid rgba(249, 115, 22, 0.22);
+}
+
+html[data-theme="cyber-pit"] .tech-card,
+html[data-theme="cyber-pit"] .sponsor-tile {
+  background: linear-gradient(160deg, rgba(17, 24, 39, 0.96), rgba(11, 15, 26, 0.98)) !important;
+  border-color: rgba(51, 65, 85, 0.85) !important;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.05);
+}
+
+html[data-theme="cyber-pit"] .tech-card:hover,
+html[data-theme="cyber-pit"] .sponsor-tile:hover {
+  border-color: rgba(249, 115, 22, 0.7) !important;
+  box-shadow: 0 0 28px -8px rgba(249, 115, 22, 0.35), 0 0 18px -10px rgba(34, 211, 238, 0.3);
+}
+
+html[data-theme="cyber-pit"] main .text-slate-900,
+html[data-theme="cyber-pit"] main .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html[data-theme="cyber-pit"] main .text-slate-700,
+html[data-theme="cyber-pit"] main .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="cyber-pit"] main .text-slate-500,
+html[data-theme="cyber-pit"] main .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html[data-theme="cyber-pit"] main .text-blue-700,
+html[data-theme="cyber-pit"] main .text-blue-600 {
+  color: #fb923c !important;
+}
+
+html[data-theme="cyber-pit"] main .bg-slate-50,
+html[data-theme="cyber-pit"] main .bg-slate-100,
+html[data-theme="cyber-pit"] main .bg-white {
+  background-color: #111827 !important;
+}
+
+html[data-theme="cyber-pit"] main .border-slate-100,
+html[data-theme="cyber-pit"] main .border-slate-200,
+html[data-theme="cyber-pit"] main .border-slate-300 {
+  border-color: #243045 !important;
+}
+
+html[data-theme="cyber-pit"] main .bg-blue-600 {
+  background-color: #ea580c !important;
+}
+
+html[data-theme="cyber-pit"] main .bg-blue-600:hover {
+  background-color: #f97316 !important;
+}
+
+html[data-theme="cyber-pit"] main .bg-blue-50,
+html[data-theme="cyber-pit"] main .bg-blue-100 {
+  background-color: rgba(249, 115, 22, 0.14) !important;
+  border-color: rgba(251, 146, 60, 0.35) !important;
+  color: #fed7aa !important;
+}
+
+html[data-theme="cyber-pit"] main .bg-amber-50,
+html[data-theme="cyber-pit"] main .bg-amber-50\/70,
+html[data-theme="cyber-pit"] main .bg-amber-50\/80,
+html[data-theme="cyber-pit"] main .bg-amber-50\/20 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+
+html[data-theme="cyber-pit"] main .text-amber-950,
+html[data-theme="cyber-pit"] main .text-amber-900 {
+  color: #fde68a !important;
+}
+
+html[data-theme="cyber-pit"] main input,
+html[data-theme="cyber-pit"] main select,
+html[data-theme="cyber-pit"] main textarea {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="cyber-pit"] footer {
+  background-color: #04060b !important;
+  border-top-color: rgba(249, 115, 22, 0.25) !important;
+}
+
+/* ==========================================================================
+   模板 3：magpie-editorial - 臺灣藍鵲極簡畫報（純白高留白 × 湖水青 × 山岳朱紅）
+   ========================================================================== */
+html[data-theme="magpie-editorial"] body {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .text-white {
+  color: #0f172a !important;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .text-slate-300,
+html[data-theme="magpie-editorial"] .site-navbar .text-slate-200 {
+  color: #475569 !important;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .nav-link {
+  color: #334155;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .nav-link:hover {
+  color: #0f766e;
+  background-color: #f0fdfa;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .nav-link.active {
+  color: #0f766e;
+  background-color: #ccfbf1;
+  box-shadow: inset 0 0 0 1px #5eead4;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .nav-link[data-nav="join"] {
+  background-color: #0d9488 !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="magpie-editorial"] .site-navbar .nav-link[data-nav="join"]:hover {
+  background-color: #0f766e !important;
+}
+
+html[data-theme="magpie-editorial"] #mobile-menu {
+  background: #ffffff;
+  border-top-color: #e2e8f0;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint {
+  background-color: #f8fafc !important;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(13, 148, 136, 0.12), transparent 45%),
+    radial-gradient(circle at 12% 80%, rgba(220, 38, 38, 0.06), transparent 40%) !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint h1,
+html[data-theme="magpie-editorial"] .hero-blueprint .text-white,
+html[data-theme="magpie-editorial"] .hero-blueprint .text-slate-100 {
+  color: #0f172a !important;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint .text-slate-200,
+html[data-theme="magpie-editorial"] .hero-blueprint .text-slate-300 {
+  color: #475569 !important;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint .text-sky-400,
+html[data-theme="magpie-editorial"] .hero-blueprint .text-sky-300,
+html[data-theme="magpie-editorial"] .hero-blueprint .text-sky-200 {
+  color: #0d9488 !important;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint .text-amber-300 {
+  color: #dc2626 !important;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint .bg-white\/5,
+html[data-theme="magpie-editorial"] .hero-blueprint .bg-white\/10 {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint .border-white\/10,
+html[data-theme="magpie-editorial"] .hero-blueprint .border-white\/25 {
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="magpie-editorial"] .hero-blueprint #hero-slide-caption,
+html[data-theme="magpie-editorial"] .hero-blueprint #hero-slide-badge,
+html[data-theme="magpie-editorial"] .hero-blueprint .bg-blue-600 {
+  color: #ffffff !important;
+}
+
+html[data-theme="magpie-editorial"] .tech-card,
+html[data-theme="magpie-editorial"] .sponsor-tile {
+  border-radius: 0.75rem;
+  border-color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="magpie-editorial"] .tech-card:hover,
+html[data-theme="magpie-editorial"] .sponsor-tile:hover {
+  border-color: #0d9488;
+  box-shadow: 0 18px 34px -18px rgba(13, 148, 136, 0.28);
+}
+
+html[data-theme="magpie-editorial"] main .bg-blue-600 {
+  background-color: #0d9488 !important;
+}
+
+html[data-theme="magpie-editorial"] main .bg-blue-600:hover {
+  background-color: #0f766e !important;
+}
+
+html[data-theme="magpie-editorial"] main .text-blue-700,
+html[data-theme="magpie-editorial"] main .text-blue-600 {
+  color: #0f766e !important;
+}
+
+/* ==========================================================================
+   模板 4：industrial-workshop - 工業機加工坊（暖紙灰 × 2px 粗黑框 × 工程黃）
+   ========================================================================== */
+html[data-theme="industrial-workshop"] body {
+  background-color: #f3f1ea !important;
+  color: #141413 !important;
+}
+
+html[data-theme="industrial-workshop"] .site-navbar {
+  background: #141413;
+  border-bottom: 3px solid #facc15;
+}
+
+html[data-theme="industrial-workshop"] .nav-link {
+  border-radius: 0.25rem;
+  font-weight: 700;
+}
+
+html[data-theme="industrial-workshop"] .nav-link.active {
+  background-color: #facc15;
+  color: #141413 !important;
+  box-shadow: none;
+}
+
+html[data-theme="industrial-workshop"] .nav-link[data-nav="join"] {
+  background-color: #facc15 !important;
+  color: #141413 !important;
+}
+
+html[data-theme="industrial-workshop"] .nav-link[data-nav="join"]:hover {
+  background-color: #fde047 !important;
+}
+
+html[data-theme="industrial-workshop"] .hero-blueprint {
+  background-color: #1b1b19;
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(250, 204, 21, 0.04) 0px,
+      rgba(250, 204, 21, 0.04) 12px,
+      transparent 12px,
+      transparent 24px
+    );
+  border-bottom: 4px solid #141413;
+}
+
+html[data-theme="industrial-workshop"] .hero-blueprint .text-sky-400,
+html[data-theme="industrial-workshop"] .hero-blueprint .text-sky-300 {
+  color: #facc15 !important;
+}
+
+html[data-theme="industrial-workshop"] .tech-card,
+html[data-theme="industrial-workshop"] .sponsor-tile {
+  background: #ffffff !important;
+  border: 2px solid #141413 !important;
+  border-radius: 0.375rem !important;
+  box-shadow: 5px 5px 0px #141413 !important;
+}
+
+html[data-theme="industrial-workshop"] .tech-card:hover,
+html[data-theme="industrial-workshop"] .sponsor-tile:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0px #ea580c !important;
+  border-color: #141413 !important;
+}
+
+html[data-theme="industrial-workshop"] main .bg-blue-600 {
+  background-color: #141413 !important;
+  color: #facc15 !important;
+  border: 2px solid #141413;
+  border-radius: 0.375rem;
+}
+
+html[data-theme="industrial-workshop"] main .bg-blue-600:hover {
+  background-color: #ea580c !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="industrial-workshop"] main .text-blue-700,
+html[data-theme="industrial-workshop"] main .text-blue-600 {
+  color: #c2410c !important;
+}
+
+html[data-theme="industrial-workshop"] main .bg-blue-50,
+html[data-theme="industrial-workshop"] main .bg-blue-100 {
+  background-color: #fef9c3 !important;
+  border-color: #141413 !important;
+  color: #141413 !important;
+}
+
+html[data-theme="industrial-workshop"] footer {
+  background-color: #141413 !important;
+  border-top: 4px solid #facc15 !important;
+}
+
+/* ==========================================================================
+   模板 5：championship-gold - 世界賽黑金榮耀（曜石黑 × 香檳金金屬光澤）
+   ========================================================================== */
+html[data-theme="championship-gold"] body {
+  background-color: #0b0b0f !important;
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="championship-gold"] .site-navbar {
+  background: rgba(11, 11, 15, 0.94);
+  border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+}
+
+html[data-theme="championship-gold"] .nav-link.active {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(161, 98, 7, 0.2));
+  box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.65);
+  color: #fef08a;
+}
+
+html[data-theme="championship-gold"] .nav-link[data-nav="join"] {
+  background: linear-gradient(135deg, #ca8a04, #eab308) !important;
+  color: #09090b !important;
+  font-weight: 800;
+}
+
+html[data-theme="championship-gold"] .hero-blueprint {
+  background-color: #09090d;
+  background-image:
+    radial-gradient(circle at 18% 15%, rgba(234, 179, 8, 0.24), transparent 46%),
+    radial-gradient(circle at 84% 78%, rgba(202, 138, 4, 0.16), transparent 44%),
+    linear-gradient(rgba(234, 179, 8, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(234, 179, 8, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.28);
+}
+
+html[data-theme="championship-gold"] .hero-blueprint .text-sky-400,
+html[data-theme="championship-gold"] .hero-blueprint .text-sky-300 {
+  color: #facc15 !important;
+}
+
+html[data-theme="championship-gold"] .tech-card,
+html[data-theme="championship-gold"] .sponsor-tile {
+  background: linear-gradient(165deg, #16161d 0%, #101016 100%) !important;
+  border: 1px solid rgba(234, 179, 8, 0.24) !important;
+  border-radius: 0.875rem;
+}
+
+html[data-theme="championship-gold"] .tech-card:hover,
+html[data-theme="championship-gold"] .sponsor-tile:hover {
+  border-color: rgba(250, 204, 21, 0.72) !important;
+  box-shadow: 0 18px 36px -14px rgba(234, 179, 8, 0.25);
+}
+
+html[data-theme="championship-gold"] .sponsor-tile img {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.625rem;
+  max-height: 76px;
+  max-width: 88%;
+  object-fit: contain;
+}
+
+html[data-theme="championship-gold"] main .text-slate-900,
+html[data-theme="championship-gold"] main .text-slate-800 {
+  color: #fafafa !important;
+}
+
+html[data-theme="championship-gold"] main .text-slate-700,
+html[data-theme="championship-gold"] main .text-slate-600 {
+  color: #d4d4d8 !important;
+}
+
+html[data-theme="championship-gold"] main .text-slate-500,
+html[data-theme="championship-gold"] main .text-slate-400 {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="championship-gold"] main .text-blue-700,
+html[data-theme="championship-gold"] main .text-blue-600 {
+  color: #facc15 !important;
+}
+
+html[data-theme="championship-gold"] main .bg-slate-50,
+html[data-theme="championship-gold"] main .bg-slate-50\/60,
+html[data-theme="championship-gold"] main .bg-slate-100,
+html[data-theme="championship-gold"] main .bg-white {
+  background-color: #16161e !important;
+}
+
+html[data-theme="championship-gold"] main img.bg-white {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="championship-gold"] main .border-slate-100,
+html[data-theme="championship-gold"] main .border-slate-200,
+html[data-theme="championship-gold"] main .border-slate-300 {
+  border-color: rgba(234, 179, 8, 0.2) !important;
+}
+
+html[data-theme="championship-gold"] main .bg-blue-600 {
+  background: linear-gradient(135deg, #ca8a04, #eab308) !important;
+  color: #09090b !important;
+  font-weight: 800;
+}
+
+html[data-theme="championship-gold"] main .bg-blue-600:hover {
+  filter: brightness(1.08);
+}
+
+html[data-theme="championship-gold"] main .bg-blue-50,
+html[data-theme="championship-gold"] main .bg-blue-100 {
+  background-color: rgba(234, 179, 8, 0.14) !important;
+  border-color: rgba(234, 179, 8, 0.35) !important;
+  color: #fef08a !important;
+}
+
+html[data-theme="championship-gold"] main .bg-amber-50,
+html[data-theme="championship-gold"] main .bg-amber-50\/70,
+html[data-theme="championship-gold"] main .bg-amber-50\/80,
+html[data-theme="championship-gold"] main .bg-amber-50\/20,
+html[data-theme="championship-gold"] main .bg-cyan-50 {
+  background-color: rgba(234, 179, 8, 0.12) !important;
+  border-color: rgba(234, 179, 8, 0.34) !important;
+}
+
+html[data-theme="championship-gold"] main .bg-white\/95 {
+  background-color: rgba(11, 11, 15, 0.88) !important;
+  border-color: rgba(250, 204, 21, 0.45) !important;
+  color: #fef08a !important;
+}
+
+html[data-theme="championship-gold"] main .text-cyan-800 {
+  color: #fef08a !important;
+}
+
+html[data-theme="championship-gold"] main .championship-cta-banner {
+  background: linear-gradient(135deg, #16161e 0%, #261e0d 55%, #3d2c08 100%) !important;
+  border: 1px solid rgba(234, 179, 8, 0.42);
+}
+
+html[data-theme="championship-gold"] main .crowdfunding-card {
+  background: linear-gradient(145deg, #18171f 0%, #1c180f 100%) !important;
+  border-color: rgba(234, 179, 8, 0.38) !important;
+}
+
+html[data-theme="championship-gold"] main .text-amber-950,
+html[data-theme="championship-gold"] main .text-amber-900 {
+  color: #fef08a !important;
+}
+
+html[data-theme="championship-gold"] main input,
+html[data-theme="championship-gold"] main select,
+html[data-theme="championship-gold"] main textarea {
+  background-color: #0f0f15 !important;
+  color: #fafafa !important;
+  border-color: rgba(234, 179, 8, 0.3) !important;
+}
+
+html[data-theme="championship-gold"] footer {
+  background-color: #060609 !important;
+  border-top-color: rgba(234, 179, 8, 0.3) !important;
+}
+
+/* ==========================================================================
+   共用動畫、手風琴、風格切換懸浮面板與列印規則
+   ========================================================================== */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: fadeSlideUp 0.25s ease-out both;
+}
+
+.faq-item details summary {
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item details summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item details[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+/* Full-Bleed Team 254–Inspired Hero Stage */
+.hero-fullbleed {
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  background-color: #09090d;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.28);
+}
+
+.hero-fullbleed-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: opacity 0.45s ease;
+}
+
+.hero-fullbleed-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 7, 11, 0.90) 0%, rgba(7, 7, 11, 0.70) 42%, rgba(7, 7, 11, 0.20) 76%, rgba(7, 7, 11, 0.28) 100%),
+    linear-gradient(180deg, rgba(7, 7, 11, 0.20) 0%, rgba(7, 7, 11, 0.08) 58%, rgba(7, 7, 11, 0.88) 100%);
+}
+
+@media (max-width: 1023px) {
+  .hero-fullbleed {
+    min-height: 520px;
+  }
+  .hero-fullbleed-scrim {
+    background:
+      linear-gradient(180deg, rgba(7, 7, 11, 0.82) 0%, rgba(7, 7, 11, 0.72) 55%, rgba(7, 7, 11, 0.95) 100%);
+  }
+}
+
+/* Subpage Full-Bleed Photo Banner */
+.page-banner-photo {
+  position: relative;
+  overflow: hidden;
+  background-color: #09090d;
+  border-bottom: 1px solid rgba(234, 179, 8, 0.28);
+}
+
+.page-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform: scale(1.01);
+}
+
+.page-banner-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(7, 7, 11, 0.93) 0%, rgba(7, 7, 11, 0.78) 50%, rgba(7, 7, 11, 0.28) 84%, rgba(7, 7, 11, 0.42) 100%),
+    linear-gradient(180deg, rgba(7, 7, 11, 0.22) 0%, rgba(7, 7, 11, 0.14) 55%, rgba(7, 7, 11, 0.84) 100%);
+}
+
+@media (max-width: 1023px) {
+  .page-banner-scrim {
+    background: linear-gradient(180deg, rgba(7, 7, 11, 0.84) 0%, rgba(7, 7, 11, 0.74) 55%, rgba(7, 7, 11, 0.92) 100%);
+  }
+}
+
+/* Floating Theme Switcher UI */
+#theme-studio-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+}
+
+#theme-studio-panel {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 4.75rem;
+  width: min(350px, calc(100vw - 2.5rem));
+  z-index: 60;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 1rem;
+  box-shadow: 0 24px 48px -12px rgba(2, 6, 23, 0.38);
+}
+
+@media print {
+  .no-print,
+  #theme-studio-fab,
+  #theme-studio-panel {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .tech-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

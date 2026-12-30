@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="championship-gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新北市立安康高中 FRC 7632 TAIWAN｜An Kang Robotics Maker</title>
+  <meta name="description" content="新北市立安康高中 FRC Team 7632 (An Kang Robotics Maker) 官方網站：臺灣藍鵲團隊精神、2019–2026 歷年 FRC/FTC 賽事戰績、領航與推廣實績、企業 CSR/ESG 合作與 2027 區域賽贊助資訊。" />
+  <meta name="theme-color" content="#0B0B0F" />
+  <link rel="canonical" href="https://frc-team7632.github.io/" />
+  <!-- Open Graph / LINE / Facebook 社群分享預覽卡片 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://frc-team7632.github.io/" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:site_name" content="FRC Team 7632 TAIWAN｜安康高中機器人團隊" />
+  <meta property="og:title" content="新北市立安康高中 FRC 7632 TAIWAN｜An Kang Robotics Maker" />
+  <meta property="og:description" content="以臺灣藍鵲互助精神打造世界級機器人！2026 土耳其區域賽冠軍、休士頓世錦賽團隊永續獎、2025 休士頓分區季軍台灣紀錄，誠摯邀請企業 CSR 共創與 2027 臺灣暨荷蘭區域賽贊助。" />
+  <meta property="og:image" content="https://frc-team7632.github.io/assets/images/hero-team-3.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="新北市立安康高中 FRC 7632 TAIWAN｜An Kang Robotics Maker" />
+  <meta name="twitter:description" content="2026 土耳其區域賽冠軍 × 休士頓世錦賽團隊永續獎｜新北市 AI × FRC 科技人才中心。" />
+  <meta name="twitter:image" content="https://frc-team7632.github.io/assets/images/hero-team-3.jpg" />
+  <link rel="icon" type="image/png" href="./assets/images/logo-7632.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "EducationalOrganization",
+      "name": "新北市立安康高中 FRC Team 7632 TAIWAN (An Kang Robotics Maker)",
+      "alternateName": "FRC 7632 TAIWAN",
+      "url": "https://frc-team7632.github.io/",
+      "logo": "https://frc-team7632.github.io/assets/images/logo-7632.png",
+      "description": "新北市立安康高中 FRC Team 7632 機器人團隊，以臺灣藍鵲互助精神打造世界級競賽機器人，並設立新北市 AI × FRC 科技人才中心推動 STEM 教育永續。",
+      "email": "mailto:team7632@akhs.ntpc.edu.tw",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "安興路 25 號",
+        "addressLocality": "新店區",
+        "addressRegion": "新北市",
+        "postalCode": "231",
+        "addressCountry": "TW"
+      },
+      "sameAs": [
+        "https://www.facebook.com/FRCTeam7632/",
+        "https://www.instagram.com/frc_team_7632/",
+        "https://www.youtube.com/@FRCTeam-7632",
+        "https://github.com/team7632",
+        "https://www.thebluealliance.com/team/7632"
+      ]
+    }
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN & Font Awesome -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body class="text-slate-900 bg-slate-50">
+  <!-- Top Navigation (精簡 6 項目 + 雙語切換，桌機不折行、手機收合抽屜) -->
+  <header class="site-navbar sticky top-0 z-50 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo (使用真實臺灣藍鵲隊徽) -->
+        <a href="#home" class="flex items-center gap-3 group shrink-0">
+          <img id="nav-logo" src="./assets/images/logo-7632.png"
+            onerror="this.onerror=null;this.src='./assets/logo-7632.svg';"
+            alt="FRC 7632 臺灣藍鵲隊徽"
+            class="w-10 h-10 rounded-full object-cover ring-2 ring-sky-400/50 bg-white transition-transform duration-200 group-hover:scale-105" />
+          <div class="leading-tight">
+            <div class="flex items-center gap-2">
+              <span class="text-white font-extrabold tracking-tight text-base sm:text-lg">FRC 7632</span>
+              <span class="hidden sm:inline-block font-mono-tech tracking-wider text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">TAIWAN</span>
+            </div>
+            <p class="text-[11px] text-slate-300 hidden md:block">An Kang Robotics Maker · 安康高中</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation (黃金 6 項目 + EN/繁中) -->
+        <nav aria-label="主導覽列" class="hidden lg:flex items-center gap-1">
+          <a href="#home" data-nav="home" class="nav-link" data-i18n-zh="首頁" data-i18n-en="Home">首頁</a>
+          <a href="#about" data-nav="about" class="nav-link" data-i18n-zh="關於我們" data-i18n-en="About">關於我們</a>
+          <a href="#seasons" data-nav="seasons" class="nav-link" data-i18n-zh="賽季與戰績" data-i18n-en="Seasons">賽季與戰績</a>
+          <a href="#outreach" data-nav="outreach" class="nav-link" data-i18n-zh="領航與推廣" data-i18n-en="Outreach">領航與推廣</a>
+          <a href="#sponsors" data-nav="sponsors" class="nav-link" data-i18n-zh="企業合作與贊助" data-i18n-en="Partners & CSR">企業合作與贊助</a>
+          <a href="#join" data-nav="join" class="nav-link ml-1 !bg-blue-600 hover:!bg-blue-500 !text-white font-semibold" data-i18n-zh="加入我們" data-i18n-en="Join Us">加入我們</a>
+          <button id="lang-toggle-desktop" type="button" aria-label="切換語言"
+            class="hidden ml-2 px-2.5 py-1.5 rounded-lg text-xs font-mono-tech font-bold text-sky-200 bg-white/10 hover:bg-white/20 border border-sky-400/30 transition shrink-0">
+            EN
+          </button>
+        </nav>
+
+        <!-- Mobile Controls -->
+        <div class="lg:hidden flex items-center gap-2">
+          <button id="lang-toggle-mobile" type="button" aria-label="切換語言"
+            class="hidden px-2.5 py-1.5 rounded-lg text-xs font-mono-tech font-bold text-sky-200 bg-white/10 border border-sky-400/30">
+            EN
+          </button>
+          <button id="mobile-menu-btn" type="button" aria-label="開啟導覽選單" aria-expanded="false"
+            class="inline-flex items-center justify-center p-2 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 transition">
+            <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-sky-400/15 bg-[#071429]">
+      <nav aria-label="手機版導覽列" class="px-4 py-3 space-y-1">
+        <a href="#home" data-nav="home" class="nav-link block" data-i18n-zh="首頁" data-i18n-en="Home">首頁</a>
+        <a href="#about" data-nav="about" class="nav-link block" data-i18n-zh="關於我們" data-i18n-en="About">關於我們</a>
+        <a href="#seasons" data-nav="seasons" class="nav-link block" data-i18n-zh="賽季與戰績" data-i18n-en="Seasons">賽季與戰績</a>
+        <a href="#outreach" data-nav="outreach" class="nav-link block" data-i18n-zh="領航與推廣" data-i18n-en="Outreach">領航與推廣</a>
+        <a href="#sponsors" data-nav="sponsors" class="nav-link block" data-i18n-zh="企業合作與贊助" data-i18n-en="Partners & CSR">企業合作與贊助</a>
+        <a href="#join" data-nav="join" class="nav-link block !bg-blue-600/90 !text-white font-semibold mt-2" data-i18n-zh="加入我們" data-i18n-en="Join Us">加入我們</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Google Sheets Sync Status Banner -->
+  <div id="cms-sync-bar" class="hidden bg-sky-950 text-sky-200 text-xs py-1.5 px-4 text-center border-b border-sky-800/60 no-print"></div>
+
+  <!-- Main Dynamic View Container -->
+  <main id="app-root" class="flex-1" role="main">
+    <div class="max-w-7xl mx-auto px-4 py-24 text-center text-slate-500">
+      <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-3"></i>
+      <p>正在載入 FRC Team 7632 官方網站資料...</p>
+    </div>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="bg-[#061021] text-slate-300 border-t border-sky-500/15 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-800">
+        <!-- Brand & School Info -->
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <img src="./assets/images/logo-7632.png"
+              onerror="this.onerror=null;this.src='./assets/logo-7632.svg';"
+              alt="FRC 7632 Logo"
+              class="w-11 h-11 rounded-full object-cover ring-2 ring-sky-400/40 bg-white" />
+            <div>
+              <div class="text-white font-bold text-lg">FRC 7632 · An Kang Robotics Maker</div>
+              <div class="text-xs text-sky-300 font-mono-tech">NEW TAIPEI MUNICIPAL AN KANG HIGH SCHOOL · DO THE BEST!</div>
+            </div>
+          </div>
+          <p id="footer-address" class="text-sm text-slate-400 leading-relaxed"></p>
+          <p class="text-sm text-slate-400">
+            <i class="fa-regular fa-envelope mr-2 text-sky-400"></i>
+            <a id="footer-email" href="#" class="hover:text-white underline decoration-slate-600 underline-offset-4"></a>
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="md:col-span-3 space-y-2.5">
+          <h3 class="text-white font-semibold text-sm tracking-wider uppercase">網站導覽</h3>
+          <ul class="space-y-1.5 text-sm">
+            <li><a href="#about" class="hover:text-sky-300 transition">關於我們與四大分組</a></li>
+            <li><a href="#seasons" class="hover:text-sky-300 transition">歷年賽季與 FRC/FTC 戰績</a></li>
+            <li><a href="#outreach" class="hover:text-sky-300 transition">領航與推廣（影響力與 SDGs）</a></li>
+            <li><a href="#sponsors" class="hover:text-sky-300 transition">企業合作、CSR 與年度贊助</a></li>
+            <li><a href="#join" class="hover:text-sky-300 transition">新生招募與常見問題</a></li>
+          </ul>
+        </div>
+
+        <!-- Social & Maintainer Tools -->
+        <div class="md:col-span-4 space-y-3">
+          <h3 class="text-white font-semibold text-sm tracking-wider uppercase">追蹤官方社群</h3>
+          <div id="footer-socials" class="flex flex-wrap gap-2"></div>
+          <div class="pt-3 flex flex-wrap gap-2">
+            <a href="#sponsors-2027"
+              class="inline-flex items-center gap-2 text-xs px-3.5 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/30 font-bold transition no-print">
+              <i class="fa-solid fa-handshake"></i>
+              <span>支持 2027 賽季與企業合作</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>© <span id="footer-year"></span> FRC Team 7632 TAIWAN · 新北市立安康高級中學（An Kang Robotics Maker）. All Rights Reserved.</p>
+        <p>新北市 AI × FRC 科技人才中心 · 做到最好 Do The Best!</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Data & Application Scripts -->
+  <script src="./data/site-data.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="FRC Team 7632 AKRM Emblem">
+  <defs>
+    <linearGradient id="shieldBg" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="55%" stop-color="#0F2447"/>
+      <stop offset="100%" stop-color="#081529"/>
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="25" y1="22" x2="96" y2="85" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="60%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="goldBorder" x1="16" y1="10" x2="104" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <!-- Hexagonal Robotics Shield -->
+  <path d="M60 6L106 28V74C106 94 86 108 60 115C34 108 14 94 14 74V28L60 6Z" fill="url(#shieldBg)" stroke="url(#goldBorder)" stroke-width="3.5"/>
+  <!-- Inner Precision Ring -->
+  <path d="M60 14L98 32V72C98 88 82 100 60 106C38 100 22 88 22 72V32L60 14Z" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Stylized Taiwan Blue Magpie Wing & Tail Crest -->
+  <path d="M30 62C36 42 54 27 78 24C67 33 62 42 61 50C71 42 82 37 94 36C83 48 73 57 60 63C49 68 39 70 30 62Z" fill="url(#wingGrad)"/>
+  <!-- Beak Crimson Accent -->
+  <path d="M77 24L91 20L83 31L77 24Z" fill="#EF4444"/>
+  <!-- White Magpie Tail Tips -->
+  <path d="M34 65L48 61L41 70L34 65Z" fill="#F8FAFC" fill-opacity="0.9"/>
+  <!-- Precision Gear Arc -->
+  <circle cx="60" cy="56" r="24" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <!-- Team Number 7632 -->
+  <text x="60" y="92" text-anchor="middle" fill="#F8FAFC" font-family="'Plus Jakarta Sans', 'Segoe UI', sans-serif" font-weight="800" font-size="22" letter-spacing="1.5">7632</text>
+  <text x="60" y="103" text-anchor="middle" fill="#93C5FD" font-family="'JetBrains Mono', monospace" font-weight="600" font-size="7.5" letter-spacing="2">AKRM</text>
+</svg>
