@@ -63,7 +63,7 @@ window.TEAM7632_DATA = {
         captionEn: "Team 7632's 2026 competition robot executing AprilTag vision alignment and rapid scoring cycles on the field."
       },
       {
-        src: "./assets/images/hero-team-2.jpg",
+        src: "./assets/images/banner-home-slide-2.jpg",
         fallback: "https://drive.google.com/thumbnail?id=1aNFZWSJcFgTatNRPf1FBZINyXQCFfWii&sz=w1400",
         alt: "FRC 7632 休士頓世界錦標賽 NASA 太空中心團隊合照",
         badge: "FIRST CHAMPIONSHIP · HOUSTON",
