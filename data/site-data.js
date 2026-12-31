@@ -47,7 +47,7 @@ window.TEAM7632_DATA = {
     },
     heroSlides: [
       {
-        src: "./assets/images/hero-team-3.jpg",
+        src: "./assets/images/banner-home-slide-0.jpg",
         fallback: "https://drive.google.com/thumbnail?id=1n6FTHjF2MHtLbTH-lGg7rnSSsZb1Mx26&sz=w1400",
         alt: "2026 土耳其 Bosphorus 區域賽聯盟冠軍奪冠瞬間",
         badge: "2026 BOSPHORUS REGIONAL WINNER",
