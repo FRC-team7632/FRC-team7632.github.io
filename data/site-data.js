@@ -50,9 +50,9 @@ window.TEAM7632_DATA = {
         "pos": "center 45%"
       },
       "outreach": {
-        "src": "./assets/images/hero-team-2.jpg",
+        "src": "./assets/images/banner-outreach.jpg",
         "alt": "FRC 7632 休士頓 NASA 展開臺灣藍鵲隊旗",
-        "pos": "center 58%"
+        "pos": "center 27%"
       },
       "sponsors": {
         "src": "./assets/images/hero-team-3.jpg",
