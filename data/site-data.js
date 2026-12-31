@@ -1349,7 +1349,7 @@ window.TEAM7632_DATA = {
                 "nameEn": "An Kang High School",
                 "category": "主辦學校與基地",
                 "url": "https://www.akhs.ntpc.edu.tw/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-an-kang-high-school.png"
               }
             ]
           },
