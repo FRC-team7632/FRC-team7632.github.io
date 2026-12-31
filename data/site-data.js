@@ -1342,7 +1342,7 @@ window.TEAM7632_DATA = {
                 "nameEn": "New Taipei City Education Dept.",
                 "category": "教育指導單位",
                 "url": "https://www.ntpc.edu.tw/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-new-taipei-city-education-dept.png"
               },
               {
                 "name": "新北市立安康高級中學",
@@ -1362,28 +1362,28 @@ window.TEAM7632_DATA = {
                 "nameEn": "Industrial PC & Edge Computing",
                 "category": "工業電腦與邊緣運算",
                 "url": "https://www.onlogic.com/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-industrial-pc-edge-computing.png"
               },
               {
                 "name": "ZEBRA 斑馬科技",
                 "nameEn": "ZEBRA Technologies",
                 "category": "自動化識別與感測",
                 "url": "https://www.zebra.com/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-zebra-technologies.png"
               },
               {
                 "name": "SMC 臺灣速睦喜",
                 "nameEn": "SMC Taiwan",
                 "category": "氣動元件與工程支援",
                 "url": "https://www.smc.com.tw/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-smc-taiwan.png"
               },
               {
                 "name": "unitech 精聯電子",
                 "nameEn": "unitech Electronics",
                 "category": "工業行動電腦",
                 "url": "https://www.ute.com/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-unitech-electronics.png"
               }
             ]
           },
@@ -1396,14 +1396,14 @@ window.TEAM7632_DATA = {
                 "nameEn": "Everrich Duty Free",
                 "category": "企業公益與國際旅運",
                 "url": "https://www.everrich-group.com/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-everrich-duty-free.png"
               },
               {
                 "name": "遠雄文教公益基金會",
                 "nameEn": "Farglory Foundation",
                 "category": "公益教育基金",
                 "url": "https://www.farglory.org.tw/",
-                "logoUrl": ""
+                "logoUrl": "./assets/images/sponsors/2026-farglory-foundation.png"
               },
               {
                 "name": "新店太平宮",
