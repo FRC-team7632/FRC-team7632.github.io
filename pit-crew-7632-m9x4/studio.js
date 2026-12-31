@@ -461,7 +461,8 @@
     "home-slide-0": { eyebrow: "HOME HERO · SLIDE 1", title: "FRC 7632 TAIWAN｜首頁輪播第 1 張", route: "../index.html#home", hash: "#home" },
     "home-slide-1": { eyebrow: "HOME HERO · SLIDE 2", title: "FRC 7632 TAIWAN｜首頁輪播第 2 張", route: "../index.html#home", hash: "#home" },
     "home-slide-2": { eyebrow: "HOME HERO · SLIDE 3", title: "FRC 7632 TAIWAN｜首頁輪播第 3 張", route: "../index.html#home", hash: "#home" },
-    "home-slide-3": { eyebrow: "HOME HERO · SLIDE 4", title: "FRC 7632 TAIWAN｜首頁輪播第 4 張", route: "../index.html#home", hash: "#home" }
+    "home-slide-3": { eyebrow: "HOME HERO · SLIDE 4", title: "FRC 7632 TAIWAN｜首頁輪播第 4 張", route: "../index.html#home", hash: "#home" },
+    "og-share": { eyebrow: "LINE / FACEBOOK SHARE CARD · 1200×630", title: "新北市立安康高中 FRC 7632 TAIWAN", route: "../index.html", hash: "" }
   };
 
   const targetSelect = document.getElementById("banner-target-select");
@@ -472,6 +473,7 @@
   const slideTextFields = document.getElementById("banner-slide-text-fields");
   const slideBadgeInput = document.getElementById("banner-slide-badge-input");
   const slideCaptionInput = document.getElementById("banner-slide-caption-input");
+  const ogHintBox = document.getElementById("banner-og-hint-box");
   const altInput = document.getElementById("banner-alt-input");
   const previewImg = document.getElementById("banner-preview-img");
   const previewEyebrow = document.getElementById("banner-preview-eyebrow");
@@ -487,6 +489,66 @@
 
   let compressedDataUrl = "";
   let compressedSizeKB = 0;
+  let rawBannerSourceFile = null;
+  let currentOgImageSrc = "./assets/images/hero-team-3.jpg";
+
+  function cropToOgShare1200x630(file, posPercent = 40) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("讀取圖片失敗"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("不支援的圖片格式"));
+        img.onload = () => {
+          const targetW = 1200;
+          const targetH = 630;
+          const targetRatio = targetW / targetH;
+          const imgW = img.naturalWidth;
+          const imgH = img.naturalHeight;
+          const imgRatio = imgW / imgH;
+
+          let sx = 0, sy = 0, sw = imgW, sh = imgH;
+          if (imgRatio > targetRatio) {
+            sw = Math.round(imgH * targetRatio);
+            sx = Math.round((imgW - sw) / 2);
+          } else {
+            sh = Math.round(imgW / targetRatio);
+            const pct = Math.max(0, Math.min(100, Number(posPercent) || 40)) / 100;
+            sy = Math.round((imgH - sh) * pct);
+          }
+
+          const canvas = document.createElement("canvas");
+          canvas.width = targetW;
+          canvas.height = targetH;
+          canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+          let quality = 0.86;
+          let dataUrl = canvas.toDataURL("image/jpeg", quality);
+          while (Math.round((dataUrl.length * 3) / 4 / 1024) > 240 && quality > 0.5) {
+            quality -= 0.06;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          }
+          const sizeKB = Math.round(((dataUrl.length * 3) / 4 / 1024) * 10) / 10;
+          resolve({ dataUrl, sizeKB, width: targetW, height: targetH });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function detectCurrentOgImage() {
+    try {
+      const resp = await fetch("../index.html?_t=" + Date.now());
+      if (!resp.ok) return;
+      const html = await resp.text();
+      const m = html.match(/property=["']og:image["'][^>]*content=["']([^"']+)["']/i);
+      if (m && m[1]) {
+        currentOgImageSrc = m[1].replace(/^https?:\/\/[^/]+\//i, "./").split("?")[0];
+      }
+    } catch (_) {}
+  }
+  detectCurrentOgImage();
 
   function resolvePreviewPath(relSrc) {
     if (!relSrc) return "../assets/images/hero-team-1.jpg";
@@ -495,8 +557,15 @@
   }
 
   function getCurrentBannerConfig(key) {
+    if (key === "og-share") {
+      return { src: currentOgImageSrc || "./assets/images/hero-team-3.jpg", alt: "LINE / FB 社群分享縮圖", pos: "center 40%", badge: "", captionZh: "" };
+    }
     if (!SITE_DATA) return { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%", badge: "", captionZh: "" };
-    if (key.startsWith("home-slide-")) {
+    if (key === "og-share") {
+      codePreview.textContent = `<meta property="og:image" content="${LIVE_URL}assets/images/og-share.jpg?v=..." />`;
+      previewEyebrow.textContent = BANNER_META["og-share"].eyebrow;
+      previewDesc.textContent = "以臺灣藍鵲互助精神打造世界級機器人！2026 土耳其區域賽冠軍、休士頓世錦賽團隊永續獎…";
+    } else if (key.startsWith("home-slide-")) {
       const idx = Number(key.replace("home-slide-", ""));
       const sl = (SITE_DATA.site.heroSlides || [])[idx] || {};
       return {
@@ -516,7 +585,11 @@
     const alt = (altInput.value || "FRC Team 7632 Banner").replace(/"/g, '\\"');
     const cur = getCurrentBannerConfig(key);
     const relPath = compressedDataUrl ? `./assets/images/banner-${key}.jpg` : (cur.src || `./assets/images/banner-${key}.jpg`);
-    if (key.startsWith("home-slide-")) {
+    if (key === "og-share") {
+      codePreview.textContent = `<meta property="og:image" content="${LIVE_URL}assets/images/og-share.jpg?v=..." />`;
+      previewEyebrow.textContent = BANNER_META["og-share"].eyebrow;
+      previewDesc.textContent = "以臺灣藍鵲互助精神打造世界級機器人！2026 土耳其區域賽冠軍、休士頓世錦賽團隊永續獎…";
+    } else if (key.startsWith("home-slide-")) {
       const b = (slideBadgeInput.value || "").replace(/"/g, '\\"');
       const cap = (slideCaptionInput.value || "").replace(/"/g, '\\"');
       codePreview.textContent = `heroSlides[${key.replace("home-slide-", "")}] = { src: "${relPath}", pos: "center ${pos}%", badge: "${b}", captionZh: "${cap}" }`;
@@ -534,10 +607,12 @@
     const meta = BANNER_META[key] || BANNER_META.about;
     const cur = getCurrentBannerConfig(key);
     const isHomeSlide = key.startsWith("home-slide-");
+    const isOgShare = key === "og-share";
 
     previewTitle.textContent = meta.title;
     gotoLink.href = meta.route;
     slideTextFields.classList.toggle("hidden", !isHomeSlide);
+    if (ogHintBox) ogHintBox.classList.toggle("hidden", !isOgShare);
 
     const m = String(cur.pos || (isHomeSlide ? "center 30%" : "center 35%")).match(/(\d+)%/);
     const pct = m ? Number(m[1]) : (isHomeSlide ? 30 : 35);
@@ -559,6 +634,7 @@
 
   async function handleNewBannerFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
+    rawBannerSourceFile = file;
     const origKB = Math.round((file.size / 1024) * 10) / 10;
     compressInfo.classList.remove("hidden");
     compressInfo.className = "mt-2 text-xs font-semibold rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200";
@@ -569,7 +645,10 @@
       compressedDataUrl = res.dataUrl;
       compressedSizeKB = res.sizeKB;
       previewImg.src = compressedDataUrl;
-      compressInfo.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>壓縮完成：${origKB} KB → <strong>${res.sizeKB} KB</strong>（${res.width}×${res.height}px）`;
+      const isOg = targetSelect.value === "og-share";
+      compressInfo.innerHTML = isOg
+        ? `<i class="fa-solid fa-circle-check mr-1"></i>已載入照片（原始 ${origKB} KB）；請拉動下方焦點滑桿決定構圖，按發布將自動裁切為標準 <strong>1200×630</strong> LINE 縮圖！`
+        : `<i class="fa-solid fa-circle-check mr-1"></i>壓縮完成：${origKB} KB → <strong>${res.sizeKB} KB</strong>（${res.width}×${res.height}px）`;
       applyBtn.disabled = false;
       downloadBtn.disabled = false;
       copyCodeBtn.disabled = false;
@@ -587,6 +666,7 @@
 
   targetSelect.addEventListener("change", () => {
     compressedDataUrl = "";
+    rawBannerSourceFile = null;
     bannerFileInput.value = "";
     compressInfo.classList.add("hidden");
     bannerSaveStatus.classList.add("hidden");
@@ -602,14 +682,56 @@
     const key = targetSelect.value;
     const meta = BANNER_META[key] || BANNER_META.about;
     const isHomeSlide = key.startsWith("home-slide-");
+    const isOgShare = key === "og-share";
     const hasNewImage = Boolean(compressedDataUrl);
-    const repoImgPath = `assets/images/banner-${key}.jpg`;
+    const repoImgPath = isOgShare ? "assets/images/og-share.jpg" : `assets/images/banner-${key}.jpg`;
     const newRelPath = hasNewImage ? `./${repoImgPath}` : "";
 
     applyBtn.disabled = true;
     applyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在驗證並發布...';
     try {
-      if (ghConnected) {
+      if (isOgShare) {
+        if (!ghConnected) {
+          throw new Error("更新 LINE / FB 分享縮圖請先在頁面上方輸入「幹部授權金鑰」並按「驗證金鑰並連線」");
+        }
+        if (!rawBannerSourceFile) {
+          throw new Error("請先在步驟 2 選擇要設為 LINE / FB 分享縮圖的新照片！");
+        }
+        const cropped = await cropToOgShare1200x630(rawBannerSourceFile, Number(posSlider.value));
+        const idxFileRes = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/contents/index.html?ref=${GH_BRANCH}`, "GET");
+        let indexHtml = base64ToUtf8(idxFileRes.content);
+        const ver = Date.now().toString(36);
+        const ogUrl = `${LIVE_URL}assets/images/og-share.jpg?v=${ver}`;
+
+        indexHtml = indexHtml.replace(
+          /(<meta\s+property=["']og:image["']\s+content=["'])([^"']+)(["'][^>]*>)/i,
+          `$1${ogUrl}$3`
+        );
+        indexHtml = indexHtml.replace(
+          /(<meta\s+name=["']twitter:image["']\s+content=["'])([^"']+)(["'][^>]*>)/i,
+          `$1${ogUrl}$3`
+        );
+        if (!indexHtml.includes(ogUrl)) {
+          throw new Error("在 index.html 中找不到 og:image 標籤，已中止寫入");
+        }
+
+        const res = await publishAtomicCommitToGitHub(`Update LINE/FB og:image share thumbnail (v=${ver})`, [
+          { path: "assets/images/og-share.jpg", base64: dataUrlToBase64(cropped.dataUrl) },
+          { path: "index.html", base64: utf8ToBase64(indexHtml) }
+        ]);
+        currentOgImageSrc = "./assets/images/og-share.jpg";
+        compressedDataUrl = "";
+        rawBannerSourceFile = null;
+        bannerFileInput.value = "";
+        downloadBtn.disabled = true;
+        compressInfo.classList.add("hidden");
+        bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 space-y-1.5";
+        bannerSaveStatus.classList.remove("hidden");
+        bannerSaveStatus.innerHTML = `
+          <div><i class="fa-solid fa-circle-check mr-1.5"></i><strong>LINE / FB 分享縮圖已發布成功！</strong>（Commit <code>${res.sha}</code>，已自動裁切為 1200×630・${cropped.sizeKB} KB）</div>
+          <div>請等 <strong>1 分鐘</strong>讓 GitHub Pages 更新後，點此前往 <a href="https://poker.line.naver.jp/" target="_blank" rel="noopener noreferrer" class="underline font-extrabold text-emerald-900">LINE Page Poker 清快取工具 ↗</a> 貼上 <code>${LIVE_URL}</code> 按 Submit，LINE 就會立刻換成新縮圖！</div>
+        `;
+      } else if (ghConnected) {
         const extraFiles = hasNewImage ? [{ path: repoImgPath, base64: dataUrlToBase64(compressedDataUrl) }] : [];
         const commitMsg = hasNewImage
           ? `Update banner image & settings: ${key}`
