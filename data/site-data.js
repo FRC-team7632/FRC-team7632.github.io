@@ -42,7 +42,7 @@ window.TEAM7632_DATA = {
       "about": {
         "src": "./assets/images/hero-team-1.jpg",
         "alt": "FRC 7632 全體隊員合照",
-        "pos": "center 77%"
+        "pos": "center 29%"
       },
       "seasons": {
         "src": "./assets/images/robot-match-2026.jpg",
