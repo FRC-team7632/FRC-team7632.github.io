@@ -882,179 +882,288 @@ window.TEAM7632_DATA = {
   // =========================================================================
   events: [
     {
-      date: "2026-11", year: "2026", category: "領航總籌", highlight: true,
-      title: "「新北市 AI × FRC 科技人才中心」於安康高中正式成立",
-      summary: "集結新北市政府教育局與產學夥伴支持，以安康高中為核心基地成立「新北市 AI × FRC 科技人才中心」，串聯跨校新手培訓、AI 邊緣運算教學、偏鄉科普營隊與企業 ESG 共創。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看中心動態"
+      "date": "2026-11",
+      "year": "2026",
+      "category": "領航總籌",
+      "highlight": true,
+      "title": "「新北市 AI × FRC 科技人才中心」於安康高中正式成立",
+      "summary": "集結新北市政府教育局與產學夥伴支持，以安康高中為核心基地成立「新北市 AI × FRC 科技人才中心」，串聯跨校新手培訓、AI 邊緣運算教學、偏鄉科普營隊與企業 ESG 共創。",
+      "images": [
+        {
+          "label": "「新北市 AI × FRC 科技人才中心」於安康高中正式成立",
+          "url": "./assets/images/events/ev-2026-11-myb68sr8.jpg"
+        },
+        {
+          "label": "「新北市 AI × FRC 科技人才中心」於安康高中正式成立",
+          "url": "./assets/images/events/ev-2026-11-myb69o4k.jpg"
+        }
+      ],
+      "linkUrl": "https://www.ntpc.edu.tw/home.jsp?id=d127e0ce0f4f407b&act=be4f48068b2b0031&dataserno=a046163168f5f9d815a33944e6e008aa",
+      "linkLabel": "查看中心動態"
     },
     {
-      date: "2026-07", year: "2026", category: "廣播專訪", highlight: true,
-      title: "國立教育廣播電台《適性幸福學》專訪",
-      summary: "接受國立教育廣播電台《適性幸福學》節目（主持人：季潔）專訪，分享團隊的競賽經驗與 STEM 教育推廣歷程。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "前往官方粉專回顧"
+      "date": "2026-07",
+      "year": "2026",
+      "category": "廣播專訪",
+      "highlight": true,
+      "title": "國立教育廣播電台《適性幸福學》專訪",
+      "summary": "接受國立教育廣播電台《適性幸福學》節目（主持人：季潔）專訪，分享團隊的競賽經驗與 STEM 教育推廣歷程。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "前往官方粉專回顧"
     },
     {
-      date: "2026-07", year: "2026", category: "公益志工", highlight: false,
-      title: "金樹慈善基金會「你捐血 我捐助」志工活動",
-      summary: "響應金樹慈善基金會發起的「你捐血，我捐助」活動，擔任志工協助現場引導與資料登錄。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "前往 IG 活動紀錄"
+      "date": "2026-07",
+      "year": "2026",
+      "category": "公益志工",
+      "highlight": false,
+      "title": "金樹慈善基金會「你捐血 我捐助」志工活動",
+      "summary": "響應金樹慈善基金會發起的「你捐血，我捐助」活動，擔任志工協助現場引導與資料登錄。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "前往 IG 活動紀錄"
     },
     {
-      date: "2026-06", year: "2026", category: "創客展覽", highlight: false,
-      title: "2026 新北創客祭—仲夏光音漫遊",
-      summary: "參與「2026 新北創客祭—仲夏光音漫遊」，於現場展出團隊作品「金剛大樂隊」。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看活動紀錄"
+      "date": "2026-06",
+      "year": "2026",
+      "category": "創客展覽",
+      "highlight": false,
+      "title": "2026 新北創客祭—仲夏光音漫遊",
+      "summary": "參與「2026 新北創客祭—仲夏光音漫遊」，於現場展出團隊作品「金剛大樂隊」。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看活動紀錄"
     },
     {
-      date: "2026-05", year: "2026", category: "科普推廣", highlight: false,
-      title: "新北市教育局家庭創客日",
-      summary: "配合新北市教育局舉辦家庭創客日，帶領小朋友認識「鱟」的生態保育主題，透過製作「鱟」車、真空成型與焊接實作學習科技與環境保育。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看活動花絮"
+      "date": "2026-05",
+      "year": "2026",
+      "category": "科普推廣",
+      "highlight": false,
+      "title": "新北市教育局家庭創客日",
+      "summary": "配合新北市教育局舉辦家庭創客日，帶領小朋友認識「鱟」的生態保育主題，透過製作「鱟」車、真空成型與焊接實作學習科技與環境保育。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看活動花絮"
     },
     {
-      date: "2026-04", year: "2026", category: "榮耀授旗", highlight: true,
-      title: "2026 FRC 休士頓世界決賽授旗儀式",
-      summary: "新北市政府舉辦「2026 FRC 休士頓世界決賽授旗儀式」，由市長侯友宜親自授旗，並由隊長陳羽婕代表團隊受旗。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看授旗與遠征紀錄"
+      "date": "2026-04",
+      "year": "2026",
+      "category": "榮耀授旗",
+      "highlight": true,
+      "title": "2026 FRC 休士頓世界決賽授旗儀式",
+      "summary": "新北市政府舉辦「2026 FRC 休士頓世界決賽授旗儀式」，由市長侯友宜親自授旗，並由隊長陳羽婕代表團隊受旗。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看授旗與遠征紀錄"
     },
     {
-      date: "2025-12", year: "2025", category: "國際交流", highlight: false,
-      title: "接待荷蘭姊妹校「康丁斯基學院」到訪",
-      summary: "接待荷蘭姊妹校「康丁斯基學院」蒞校參訪，於現場介紹 FRC 機器人並分享團隊的 STEM 推廣成果。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "前往 IG 紀錄"
+      "date": "2025-12",
+      "year": "2025",
+      "category": "國際交流",
+      "highlight": false,
+      "title": "接待荷蘭姊妹校「康丁斯基學院」到訪",
+      "summary": "接待荷蘭姊妹校「康丁斯基學院」蒞校參訪，於現場介紹 FRC 機器人並分享團隊的 STEM 推廣成果。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "前往 IG 紀錄"
     },
     {
-      date: "2025-12", year: "2025", category: "技術發表", highlight: true,
-      title: "「AI x Robotics 多模態機器人」研討會發表",
-      summary: "受益登科技邀請，發表專題：「以 FRC 驅動 AI：從 Orin Nano 看高中機器人教育的無限可能」。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看發表紀錄"
+      "date": "2025-12",
+      "year": "2025",
+      "category": "技術發表",
+      "highlight": true,
+      "title": "「AI x Robotics 多模態機器人」研討會發表",
+      "summary": "受益登科技邀請，發表專題：「以 FRC 驅動 AI：從 Orin Nano 看高中機器人教育的無限可能」。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看發表紀錄"
     },
     {
-      date: "2025-11", year: "2025", category: "創客展覽", highlight: false,
-      title: "2025 Maker Faire Taipei",
-      summary: "與育秀教育基金會攜手合作，於 2025 Maker Faire Taipei 現場舉辦遙控「鱟」車互動體驗活動。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "查看攤位回顧"
+      "date": "2025-11",
+      "year": "2025",
+      "category": "創客展覽",
+      "highlight": false,
+      "title": "2025 Maker Faire Taipei",
+      "summary": "與育秀教育基金會攜手合作，於 2025 Maker Faire Taipei 現場舉辦遙控「鱟」車互動體驗活動。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "查看攤位回顧"
     },
     {
-      date: "2025-09", year: "2025", category: "媒體合作", highlight: false,
-      title: "贊助商昇恆昌 30 週年形象影片拍攝",
-      summary: "受邀參與贊助商昇恆昌 30 週年形象影片拍攝，記錄團隊在創客實驗室研發與實作的日常點滴。",
-      images: [],
-      linkUrl: "https://www.youtube.com/@FRCTeam-7632", linkLabel: "前往官方影音頻道"
+      "date": "2025-09",
+      "year": "2025",
+      "category": "媒體合作",
+      "highlight": false,
+      "title": "贊助商昇恆昌 30 週年形象影片拍攝",
+      "summary": "受邀參與贊助商昇恆昌 30 週年形象影片拍攝，記錄團隊在創客實驗室研發與實作的日常點滴。",
+      "images": [],
+      "linkUrl": "https://www.youtube.com/@FRCTeam-7632",
+      "linkLabel": "前往官方影音頻道"
     },
     {
-      date: "2025-08", year: "2025", category: "夏令營", highlight: false,
-      title: "Nerf 小砲車夏令營",
-      summary: "與育秀教育基金會合辦 Nerf 小砲車夏令營，帶領學員從焊接到組裝親手完成專屬作品，激發創造力與實作能力。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看營隊回顧"
+      "date": "2025-08",
+      "year": "2025",
+      "category": "夏令營",
+      "highlight": false,
+      "title": "Nerf 小砲車夏令營",
+      "summary": "與育秀教育基金會合辦 Nerf 小砲車夏令營，帶領學員從焊接到組裝親手完成專屬作品，激發創造力與實作能力。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看營隊回顧"
     },
     {
-      date: "2025-07", year: "2025", category: "國際交流", highlight: false,
-      title: "Team 972 Mentor 毛老師到校參訪",
-      summary: "邀請國際隊伍 Team 972 指導教練（Mentor）毛老師到校交流，針對機器人架構與團隊經營分享寶貴經驗。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "查看交流紀實"
+      "date": "2025-07",
+      "year": "2025",
+      "category": "國際交流",
+      "highlight": false,
+      "title": "Team 972 Mentor 毛老師到校參訪",
+      "summary": "邀請國際隊伍 Team 972 指導教練（Mentor）毛老師到校交流，針對機器人架構與團隊經營分享寶貴經驗。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "查看交流紀實"
     },
     {
-      date: "2025-06", year: "2025", category: "科普推廣", highlight: false,
-      title: "世界環境日與國際鱟保育日創客活動",
-      summary: "響應世界環境日與國際鱟保育日，帶領小朋友認識活化石「鱟」，透過製作「鱟」車、真空成型與焊接實作結合科技與環境保育觀念。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看活動紀錄"
+      "date": "2025-06",
+      "year": "2025",
+      "category": "科普推廣",
+      "highlight": false,
+      "title": "世界環境日與國際鱟保育日創客活動",
+      "summary": "響應世界環境日與國際鱟保育日，帶領小朋友認識活化石「鱟」，透過製作「鱟」車、真空成型與焊接實作結合科技與環境保育觀念。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看活動紀錄"
     },
     {
-      date: "2025-02", year: "2025", category: "科普推廣", highlight: false,
-      title: "青少年圖書館小砲車教學工作坊",
-      summary: "前往青少年圖書館帶領小朋友組裝團隊自製的小砲車，推廣動手實作的樂趣。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "查看工作坊花絮"
+      "date": "2025-02",
+      "year": "2025",
+      "category": "科普推廣",
+      "highlight": false,
+      "title": "青少年圖書館小砲車教學工作坊",
+      "summary": "前往青少年圖書館帶領小朋友組裝團隊自製的小砲車，推廣動手實作的樂趣。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "查看工作坊花絮"
     },
     {
-      date: "2024-11", year: "2024", category: "創客展覽", highlight: false,
-      title: "2024 Maker Faire 親子共遊攤位",
-      summary: "參與 Maker Faire 活動吸引許多親子體驗小砲車與 FRC 機器人互動，讓更多家長與孩童認識機器人工程魅力。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看活動紀錄"
+      "date": "2024-11",
+      "year": "2024",
+      "category": "創客展覽",
+      "highlight": false,
+      "title": "2024 Maker Faire 親子共遊攤位",
+      "summary": "參與 Maker Faire 活動吸引許多親子體驗小砲車與 FRC 機器人互動，讓更多家長與孩童認識機器人工程魅力。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看活動紀錄"
     },
     {
-      date: "2024-10", year: "2024", category: "公益互動", highlight: true,
-      title: "世界腦麻日松菸科技闖關擺攤",
-      summary: "響應世界腦麻日於松山文創園區設攤，結合 FRC 與 MakeX 設計科技闖關活動，邀請社會大眾一同參與互動。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看公益活動紀錄"
+      "date": "2024-10",
+      "year": "2024",
+      "category": "公益互動",
+      "highlight": true,
+      "title": "世界腦麻日松菸科技闖關擺攤",
+      "summary": "響應世界腦麻日於松山文創園區設攤，結合 FRC 與 MakeX 設計科技闖關活動，邀請社會大眾一同參與互動。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看公益活動紀錄"
     },
     {
-      date: "2024-09", year: "2024", category: "隊伍培訓", highlight: false,
-      title: "錦和高中新手培訓",
-      summary: "協助錦和高中辦理 FRC 新手培訓，分享機構組裝與基礎電控的實戰經驗。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "查看培訓紀錄"
+      "date": "2024-09",
+      "year": "2024",
+      "category": "隊伍培訓",
+      "highlight": false,
+      "title": "錦和高中新手培訓",
+      "summary": "協助錦和高中辦理 FRC 新手培訓，分享機構組裝與基礎電控的實戰經驗。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "查看培訓紀錄"
     },
     {
-      date: "2024-06", year: "2024", category: "社團授證", highlight: true,
-      title: "正式成為台北亞聯扶少團",
-      summary: "正式授證成為台北亞聯扶少團並於現場展示機器人與實績，感謝扶輪社的支持陪伴我們邁向更高目標。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看授證典禮紀錄"
+      "date": "2024-06",
+      "year": "2024",
+      "category": "社團授證",
+      "highlight": true,
+      "title": "正式成為台北亞聯扶少團",
+      "summary": "正式授證成為台北亞聯扶少團並於現場展示機器人與實績，感謝扶輪社的支持陪伴我們邁向更高目標。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看授證典禮紀錄"
     },
     {
-      date: "2024-02", year: "2024", category: "榮耀授旗", highlight: false,
-      title: "代表十校選手登台受旗",
-      summary: "代表新北市十校選手登台受旗並接受教育局長勉勵，正式啟程迎戰區域賽與總決賽！",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看授旗花絮"
+      "date": "2024-02",
+      "year": "2024",
+      "category": "榮耀授旗",
+      "highlight": false,
+      "title": "代表十校選手登台受旗",
+      "summary": "代表新北市十校選手登台受旗並接受教育局長勉勵，正式啟程迎戰區域賽與總決賽！",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看授旗花絮"
     },
     {
-      date: "2023-09", year: "2023", category: "聯合培訓", highlight: false,
-      title: "四校聯合新手培訓營",
-      summary: "籌辦四校聯合新手培訓營，帶領樹林、三民、泰山與中和高中學生一同學習成長。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看培訓回顧"
+      "date": "2023-09",
+      "year": "2023",
+      "category": "聯合培訓",
+      "highlight": false,
+      "title": "四校聯合新手培訓營",
+      "summary": "籌辦四校聯合新手培訓營，帶領樹林、三民、泰山與中和高中學生一同學習成長。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看培訓回顧"
     },
     {
-      date: "2023-01", year: "2023", category: "國際交流", highlight: true,
-      title: "跨國線上交流（FRC 5665 / 8153 / 6083 / 6014 / 8058 / FTC 22596）",
-      summary: "與五支國際 FRC 隊伍及 FTC 22596 進行線上技術交流，跨國切磋機構策略與團隊經營經驗。",
-      images: [],
-      linkUrl: "https://www.instagram.com/frc_team_7632/", linkLabel: "查看交流紀錄"
+      "date": "2023-01",
+      "year": "2023",
+      "category": "國際交流",
+      "highlight": true,
+      "title": "跨國線上交流（FRC 5665 / 8153 / 6083 / 6014 / 8058 / FTC 22596）",
+      "summary": "與五支國際 FRC 隊伍及 FTC 22596 進行線上技術交流，跨國切磋機構策略與團隊經營經驗。",
+      "images": [],
+      "linkUrl": "https://www.instagram.com/frc_team_7632/",
+      "linkLabel": "查看交流紀錄"
     },
     {
-      date: "2022-08", year: "2022", category: "隊伍培訓", highlight: false,
-      title: "安康新生暨「石碇高中」聯合新手培訓營",
-      summary: "辦理暑期聯合新手培訓營，帶領安康新生與新創隊伍石碇高中共同學習 FRC 基礎機構與控制。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看培訓紀錄"
+      "date": "2022-08",
+      "year": "2022",
+      "category": "隊伍培訓",
+      "highlight": false,
+      "title": "安康新生暨「石碇高中」聯合新手培訓營",
+      "summary": "辦理暑期聯合新手培訓營，帶領安康新生與新創隊伍石碇高中共同學習 FRC 基礎機構與控制。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看培訓紀錄"
     },
     {
-      date: "2020-11", year: "2020", category: "文化跨界展覽", highlight: true,
-      title: "受邀於國立故宮博物院展出「底盤式投壺機器人」",
-      summary: "結合傳統文化與現代機器人工程，受邀至國立故宮博物院現場展出團隊自製底盤式投壺機器人。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "前往官方粉專回顧"
+      "date": "2020-11",
+      "year": "2020",
+      "category": "文化跨界展覽",
+      "highlight": true,
+      "title": "受邀於國立故宮博物院展出「底盤式投壺機器人」",
+      "summary": "結合傳統文化與現代機器人工程，受邀至國立故宮博物院現場展出團隊自製底盤式投壺機器人。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "前往官方粉專回顧"
     },
     {
-      date: "2020-10", year: "2020", category: "領航總籌", highlight: true,
-      title: "獲選新北市 FRC 扎根計畫總籌學校（統籌 7 校、主辦 8 場聯訓）",
-      summary: "擔任新北市 FRC 扎根計畫總籌學校，統籌 7 所高中並主辦 8 場聯合培訓，協助籌備 2022 FRC 臺灣區域賽。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看領航歷程"
+      "date": "2020-10",
+      "year": "2020",
+      "category": "領航總籌",
+      "highlight": true,
+      "title": "獲選新北市 FRC 扎根計畫總籌學校（統籌 7 校、主辦 8 場聯訓）",
+      "summary": "擔任新北市 FRC 扎根計畫總籌學校，統籌 7 所高中並主辦 8 場聯合培訓，協助籌備 2022 FRC 臺灣區域賽。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看領航歷程"
     },
     {
-      date: "2020-08", year: "2020", category: "創客展覽", highlight: false,
-      title: "新北創客季展出團隊自製「AI 空氣曲棍球」",
-      summary: "於新北創客季現場展示團隊自主研發之 AI 空氣曲棍球對戰裝置，吸引大小朋友熱烈體驗。",
-      images: [],
-      linkUrl: "https://www.facebook.com/FRCTeam7632/", linkLabel: "查看展出紀錄"
+      "date": "2020-08",
+      "year": "2020",
+      "category": "創客展覽",
+      "highlight": false,
+      "title": "新北創客季展出團隊自製「AI 空氣曲棍球」",
+      "summary": "於新北創客季現場展示團隊自主研發之 AI 空氣曲棍球對戰裝置，吸引大小朋友熱烈體驗。",
+      "images": [],
+      "linkUrl": "https://www.facebook.com/FRCTeam7632/",
+      "linkLabel": "查看展出紀錄"
     }
   ],
 
