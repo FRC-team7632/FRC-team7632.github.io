@@ -40,9 +40,9 @@ window.TEAM7632_DATA = {
     // 各分頁頂部 Banner 滿版實景照片設定（日後想換哪一頁的封面圖，直接改這裡即可）
     pageBanners: {
       "about": {
-        "src": "./assets/images/hero-team-1.jpg",
+        "src": "./assets/images/banner-about.jpg",
         "alt": "FRC 7632 全體隊員合照",
-        "pos": "center 29%"
+        "pos": "center 9%"
       },
       "seasons": {
         "src": "./assets/images/banner-seasons.jpg",
