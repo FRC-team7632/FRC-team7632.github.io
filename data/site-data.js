@@ -39,11 +39,31 @@ window.TEAM7632_DATA = {
     },
     // 各分頁頂部 Banner 滿版實景照片設定（日後想換哪一頁的封面圖，直接改這裡即可）
     pageBanners: {
-      about: { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632 全體隊員合照", pos: "center 32%" },
-      seasons: { src: "./assets/images/robot-match-2026.jpg", alt: "FRC 7632 機器人賽場實戰", pos: "center 45%" },
-      outreach: { src: "./assets/images/hero-team-2.jpg", alt: "FRC 7632 休士頓 NASA 展開臺灣藍鵲隊旗", pos: "center 58%" },
-      sponsors: { src: "./assets/images/hero-team-3.jpg", alt: "2026 土耳其 Bosphorus 區賽奪冠舉機合影", pos: "center 35%" },
-      join: { src: "./assets/images/hero-team-1.jpg", alt: "加入 FRC 7632 團隊", pos: "center 24%" }
+      "about": {
+        "src": "./assets/images/hero-team-1.jpg",
+        "alt": "FRC 7632 全體隊員合照",
+        "pos": "center 77%"
+      },
+      "seasons": {
+        "src": "./assets/images/robot-match-2026.jpg",
+        "alt": "FRC 7632 機器人賽場實戰",
+        "pos": "center 45%"
+      },
+      "outreach": {
+        "src": "./assets/images/hero-team-2.jpg",
+        "alt": "FRC 7632 休士頓 NASA 展開臺灣藍鵲隊旗",
+        "pos": "center 58%"
+      },
+      "sponsors": {
+        "src": "./assets/images/hero-team-3.jpg",
+        "alt": "2026 土耳其 Bosphorus 區賽奪冠舉機合影",
+        "pos": "center 35%"
+      },
+      "join": {
+        "src": "./assets/images/hero-team-1.jpg",
+        "alt": "加入 FRC 7632 團隊",
+        "pos": "center 24%"
+      }
     },
     heroSlides: [
       {
