@@ -830,7 +830,7 @@ window.TEAM7632_DATA = {
       "robotName": "7632-2020/21",
       "tagline": "臺中 5G 數位區域賽聯盟冠軍與工業設計獎 × 南科臺灣模擬賽聯盟冠軍",
       "status": "疫期連霸",
-      "heroImage": "",
+      "heroImage": "./assets/images/season-2020-2021.jpg",
       "gameOverview": "2020–2021 INFINITE RECHARGE℠ 因全球疫情延續雙年度同一賽題，考驗精準收集並遠距發射 Power Cell、控制轉盤與終局平衡吊掛能力。",
       "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2020",
       "summary": "2020–2021 年（民國 109–110 年）疫情期間海外賽事停辦，Team 7632 持續深耕技術研發與新北領航扎根計畫，接連於臺中 5G 數位區域賽勇奪聯盟冠軍與工業設計獎，並於南科臺灣 FRC 模擬賽蟬聯聯盟冠軍。",
