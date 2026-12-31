@@ -42,7 +42,7 @@ window.TEAM7632_DATA = {
       "about": {
         "src": "./assets/images/banner-about.jpg",
         "alt": "FRC 7632 全體隊員合照",
-        "pos": "center 9%"
+        "pos": "center 45%"
       },
       "seasons": {
         "src": "./assets/images/banner-seasons.jpg",
