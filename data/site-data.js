@@ -887,7 +887,7 @@ window.TEAM7632_DATA = {
       "robotName": "7632-2019",
       "tagline": "FRC 新秀元年遠征澳洲 Southern Cross 首登國際舞台，返臺勇奪中科季後賽聯盟冠軍與企業家精神獎",
       "status": "FRC 新秀元年",
-      "heroImage": "",
+      "heroImage": "./assets/images/season-2019.jpg",
       "gameOverview": "2019 DESTINATION: DEEP SPACE 以太空探索為主題，考驗沙塵暴視線遮蔽下的盲操能力、Hatch Panel / Cargo 取放與高台攀升。",
       "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2019",
       "summary": "2019 年（民國 108 年）Team 7632 以新秀姿態首度遠征澳洲 Southern Cross Regional 累積海外實戰經驗，返臺後持續迭代改良，於中科 2019 FRC 季後賽勇奪聯盟冠軍與企業家精神獎，奠定後續連年奪牌的堅實基礎。",
