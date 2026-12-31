@@ -151,34 +151,37 @@ window.TEAM7632_DATA = {
   // =========================================================================
   homeHighlights: [
     {
-      category: "最新賽季｜2026 REBUILT™",
-      badge: "世錦賽永續獎 × 區域賽冠軍",
-      title: "2026 土耳其奪冠並獲休士頓 Daly 分區前 8 強與永續獎",
-      summary: "於土耳其 Bosphorus 區賽勇奪聯盟冠軍與自動控制獎、Yeditepe 區賽亞軍與品質獎，並在休士頓世錦賽奪下團隊永續獎與前 8 強，更於雙北季後賽再奪聯盟冠軍與 IMPACT 獎。",
-      ctaText: "查看 2026 賽季專頁與完整戰績",
-      route: "#season/2026",
-      image: "./assets/images/hero-team-3.jpg",
-      accent: "blue"
+      "category": "最新賽季｜2026 REBUILT™",
+      "badge": "世錦賽永續獎 × 區域賽冠軍",
+      "title": "2026 土耳其奪冠並獲休士頓 Daly 分區前 8 強與永續獎",
+      "summary": "於土耳其 Bosphorus 區賽勇奪聯盟冠軍與自動控制獎、Yeditepe 區賽亞軍與品質獎，並在休士頓世錦賽奪下團隊永續獎與前 8 強，更於雙北季後賽再奪聯盟冠軍與 IMPACT 獎。",
+      "ctaText": "查看 2026 賽季專頁與完整戰績",
+      "route": "#season/2026",
+      "image": "./assets/images/highlight-card-1.jpg",
+      "accent": "blue",
+      "preferCustomImage": true
     },
     {
-      category: "2027 遠征計畫｜臺灣 × 荷蘭區域賽",
-      badge: "清寒圓夢 × 2027 募款啟動",
-      title: "2027 挑戰臺灣暨荷蘭區域賽，支持 3 位清寒學子出國圓夢",
-      summary: "年度遠征預算 NT$ 390 萬（尚待募集約 NT$ 150 萬），優先補助 3 名清寒學生全額出國參賽；誠摯邀請企業經費、加工設備贊助或 CSR 永續共創。",
-      ctaText: "查看 2027 預算與贊助方案",
-      route: "#sponsors-2027",
-      image: "./assets/images/robot-match-2026.jpg",
-      accent: "cyan"
+      "category": "2027 遠征計畫｜臺灣 × 荷蘭區域賽",
+      "badge": "清寒圓夢 × 2027 募款啟動",
+      "title": "2027 挑戰臺灣暨荷蘭區域賽，支持學子出國圓夢",
+      "summary": "年度遠征預算 NT$ 390 萬（尚待募集約 NT$ 150 萬），優先補助 3 名清寒學生全額出國參賽；誠摯邀請企業經費、加工設備贊助或 CSR 永續共創。",
+      "ctaText": "查看 2027 預算與贊助方案",
+      "route": "#sponsors-2027",
+      "image": "./assets/images/highlight-card-2.jpg",
+      "accent": "cyan",
+      "preferCustomImage": true
     },
     {
-      category: "最新推廣｜領航創新之路（25 項實績）",
-      badge: "AI × FRC 科技人才中心",
-      title: "成立「新北市 AI × FRC 科技人才中心」，深耕跨校領航與科普推廣",
-      summary: "完整收錄 2020–2026 共 25 筆領航與推廣實績：包含科技人才中心成立、故宮展出投壺機器人、新北 7 校扎根總籌、教育廣播電台專訪、家庭創客日與 AI × Robotics 研討會。",
-      ctaText: "瀏覽完整領航與推廣實績",
-      route: "#outreach",
-      image: "./assets/images/hero-team-2.jpg",
-      accent: "amber"
+      "category": "最新推廣｜領航創新之路（25 項實績）",
+      "badge": "AI × FRC 科技人才中心",
+      "title": "成立「新北市 AI × FRC 科技人才中心」，深耕跨校領航與科普推廣",
+      "summary": "完整收錄 2020–2026 共 25 筆領航與推廣實績：包含科技人才中心成立、故宮展出投壺機器人、新北 7 校扎根總籌、教育廣播電台專訪、家庭創客日與 AI × Robotics 研討會。",
+      "ctaText": "瀏覽完整領航與推廣實績",
+      "route": "#outreach",
+      "image": "./assets/images/hero-team-2.jpg",
+      "accent": "amber",
+      "autoSource": "latestEvent"
     }
   ],
 
