@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>FRC 7632 幹部線上維護工作室｜Pit Crew Studio</title>
+  <link rel="icon" type="image/png" href="../assets/images/logo-7632.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-[#061021] text-white border-b border-amber-400/25">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="../assets/images/logo-7632.png" onerror="this.onerror=null;this.src='../assets/logo-7632.svg';" alt="Team 7632"
+          class="w-10 h-10 rounded-full object-cover bg-white ring-2 ring-amber-400/60" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg">FRC 7632 幹部維護工作室</h1>
+            <span class="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40">ONLINE STUDIO</span>
+          </div>
+          <p class="text-xs text-slate-300">免寫程式・免裝軟體：輸入幹部授權金鑰即可線上換圖、改文字並一鍵發布正式官網</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="toggle-guide-btn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-bold transition">
+          <i class="fa-solid fa-book-open"></i><span>1 分鐘教學</span>
+        </button>
+        <a href="../index.html" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs sm:text-sm font-semibold transition shrink-0">
+          <i class="fa-solid fa-arrow-left"></i><span>返回官網</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- 線上連線與幹部授權金鑰控制列 -->
+    <section class="tech-card p-5 space-y-4 border-l-4 border-l-amber-400">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span id="publish-mode-badge" class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+            <i class="fa-solid fa-spinner fa-spin"></i><span>正在偵測連線模式...</span>
+          </span>
+          <span id="publish-repo-info" class="text-xs text-slate-500 font-mono-tech">目標：FRC-team7632/FRC-team7632.github.io (main)</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <button type="button" id="gh-sync-latest-btn" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+            <i class="fa-solid fa-rotate mr-1"></i>從 GitHub 重新載入最新資料
+          </button>
+          <button type="button" id="gh-logout-btn" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i>登出並清除金鑰
+          </button>
+        </div>
+      </div>
+
+      <div id="gh-auth-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end pt-2 border-t border-slate-100">
+        <div class="lg:col-span-6">
+          <label for="gh-token-input" class="block text-xs font-bold text-slate-700 mb-1">
+            <i class="fa-solid fa-key text-amber-500 mr-1"></i>幹部授權金鑰（GitHub Fine-Grained Token，僅存在您的瀏覽器，絕不公開外洩）
+          </label>
+          <input id="gh-token-input" type="password" autocomplete="off"
+            placeholder="貼上老師發的 github_pat_... 金鑰"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono-tech focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="lg:col-span-3 flex items-center gap-2 pb-2.5">
+          <input id="gh-remember-checkbox" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+          <label for="gh-remember-checkbox" class="text-xs font-semibold text-slate-600 cursor-pointer">記住在此電腦（公用電腦請勿勾選）</label>
+        </div>
+        <div class="lg:col-span-3">
+          <button type="button" id="gh-connect-btn"
+            class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-plug-circle-check mr-1.5"></i>驗證金鑰並連線
+          </button>
+        </div>
+      </div>
+      <div id="gh-auth-feedback" class="hidden text-xs font-semibold rounded-xl px-3.5 py-2.5"></div>
+    </section>
+
+    <!-- 內建 1 分鐘操作指南（可折疊） -->
+    <section id="quick-guide-box" class="hidden tech-card p-6 bg-amber-50/40 border border-amber-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900"><i class="fa-solid fa-graduation-cap text-amber-500 mr-2"></i>1 分鐘看懂：老師發金鑰 ＋ 學生更新官網流程</h2>
+        <button type="button" id="close-guide-btn" class="text-xs font-bold text-slate-500 hover:text-slate-900">收合 ✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-700">
+        <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+          <div class="font-extrabold text-blue-700">👩‍🏫 老師（1 年只要做 1 次）：產生幹部金鑰</div>
+          <ol class="list-decimal pl-5 space-y-1.5 leading-relaxed">
+            <li>登入 GitHub（<code>FRC-team7632</code>）→ 右上角頭像 → <strong>Settings</strong> → 左側最底 <strong>Developer settings</strong>。</li>
+            <li>點 <strong>Personal access tokens → Fine-grained tokens → Generate new token</strong>。</li>
+            <li>Token name 填 <code>2027幹部維護</code>、Expiration 選 <code>1 year</code>（換屆自動過期）。</li>
+            <li>Repository access 選 <strong>Only select repositories</strong> → 只勾 <code>FRC-team7632.github.io</code>。</li>
+            <li>Permissions → Repository permissions → 把 <strong>Contents</strong> 改為 <strong>Read and write</strong> → 按 Generate token，複製那串 <code>github_pat_...</code> 私訊給負責幹部即可！</li>
+          </ol>
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-2">
+          <div class="font-extrabold text-emerald-700">🧑‍💻 學生幹部（平常更新 3 步驟）：</div>
+          <ol class="list-decimal pl-5 space-y-1.5 leading-relaxed">
+            <li>打開本維護網址，在上方輸入老師給的<strong>幹部金鑰</strong> → 按「<strong>驗證金鑰並連線</strong>」（看到綠燈即連線成功）。</li>
+            <li>切換下方分頁：換 Banner、改大事記、新增贊助商＋上傳透明 Logo、新增推廣活動、換首頁影片或改招募開關。</li>
+            <li>按各頁的藍色「<strong>一鍵發布到正式官網</strong>」→ 系統會先自動檢查語法防改壞，再推送至 GitHub；<strong>約 1 分鐘後</strong>打開正式官網按 <code>Ctrl + F5</code> 就會生效！</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button type="button" data-tab="banner" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white">
+        <i class="fa-solid fa-panorama mr-1.5"></i>更換各頁 Banner
+      </button>
+      <button type="button" data-tab="about" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-users-gear mr-1.5"></i>關於我們／大事記
+      </button>
+      <button type="button" data-tab="sponsors" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-handshake mr-1.5"></i>贊助夥伴／Logo
+      </button>
+      <button type="button" data-tab="outreach" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-calendar-plus mr-1.5"></i>推廣活動管理
+      </button>
+      <button type="button" data-tab="quick" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-sliders mr-1.5"></i>常用設定快改
+      </button>
+      <button type="button" data-tab="season" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-robot mr-1.5"></i>新增賽季專頁
+      </button>
+      <button type="button" data-tab="image" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-weight-scale mr-1.5"></i>圖片檢查器
+      </button>
+      <button type="button" data-tab="checklist" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-list-check mr-1.5"></i>交接檢核 (15)
+      </button>
+    </div>
+
+    <!-- ==================== PANEL 1: BANNER ==================== -->
+    <section id="panel-banner" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 tech-card p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">上傳並更換各頁 Banner 封面圖</h2>
+            <p class="text-xs text-slate-500 mt-1">自動縮放至 1400px 寬並壓縮至 &lt; 260KB，免開修圖軟體。</p>
+          </div>
+
+          <div>
+            <label for="banner-target-select" class="block text-xs font-bold text-slate-700 mb-1.5">步驟 1：指定要更換哪一個 Banner</label>
+            <select id="banner-target-select" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold">
+              <optgroup label="五大分頁頂部 Banner">
+                <option value="about">關於我們（#about）頂部 Banner</option>
+                <option value="seasons">賽季與戰績（#seasons）頂部 Banner</option>
+                <option value="outreach">領航與推廣（#outreach）頂部 Banner</option>
+                <option value="sponsors">企業合作與贊助（#sponsors）頂部 Banner</option>
+                <option value="join">加入我們（#join）頂部 Banner</option>
+              </optgroup>
+              <optgroup label="首頁滿版輪播照片（#home）">
+                <option value="home-slide-0">首頁輪播第 1 張（土耳其奪冠）</option>
+                <option value="home-slide-1">首頁輪播第 2 張（2026 實機賽場）</option>
+                <option value="home-slide-2">首頁輪播第 3 張（NASA 舉旗合照）</option>
+                <option value="home-slide-3">首頁輪播第 4 張（全體隊員合照）</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">步驟 2：選擇或拖放要上傳的新照片</label>
+            <label id="banner-dropzone" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-50">
+              <input id="banner-file-input" type="file" accept="image/*" class="hidden" />
+              <i class="fa-solid fa-image text-2xl text-blue-600 mb-2"></i>
+              <p class="text-sm font-bold text-slate-800">點擊選取照片或拖曳至此</p>
+              <p class="text-[11px] text-slate-500 mt-1">支援 JPG / PNG / WebP（自動壓縮 &lt; 260KB）</p>
+            </label>
+            <div id="banner-compress-info" class="hidden mt-2 text-xs font-semibold rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>步驟 3：微調照片上下焦點（避免切到人頭）</span>
+                <span id="banner-pos-value" class="font-mono-tech text-blue-700">35%</span>
+              </div>
+              <input id="banner-pos-slider" type="range" min="0" max="100" value="35" class="w-full accent-blue-600 cursor-pointer" />
+              <div class="flex justify-between text-[10px] text-slate-400">
+                <span>偏上 (0%)</span><span>置中 (50%)</span><span>偏下 (100%)</span>
+              </div>
+            </div>
+            <div>
+              <label for="banner-alt-input" class="block text-xs font-bold text-slate-700 mb-1">圖片說明文字（選填）</label>
+              <input id="banner-alt-input" placeholder="例：2027 FRC 7632 團隊合照" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <button type="button" id="banner-apply-btn" disabled
+              class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow transition">
+              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="banner-download-btn" disabled class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-xs transition">
+                <i class="fa-solid fa-download mr-1"></i>下載壓縮圖
+              </button>
+              <button type="button" id="banner-copy-code-btn" disabled class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs transition">
+                <i class="fa-regular fa-copy mr-1"></i>複製設定碼
+              </button>
+            </div>
+            <div id="banner-save-status" class="hidden text-xs font-semibold rounded-xl p-3"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="tech-card p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-base">即時黑金 Banner 預覽</h3>
+                <p class="text-xs text-slate-500">上傳新照片並拉動焦點滑桿即可即時確認構圖與文字清晰度</p>
+              </div>
+              <a id="banner-goto-page-link" href="../index.html#about" target="_blank" class="text-xs font-bold text-blue-700 hover:underline shrink-0">
+                開啟實際頁面 <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+              </a>
+            </div>
+            <div class="page-banner-photo rounded-xl text-white min-h-[240px] flex items-center p-6 sm:p-8 shadow-xl">
+              <img id="banner-preview-img" src="../assets/images/hero-team-1.jpg" alt="Banner 預覽" class="page-banner-img" style="object-position: center 35%;" />
+              <div class="page-banner-scrim"></div>
+              <div class="relative z-10 max-w-lg space-y-2">
+                <p id="banner-preview-eyebrow" class="font-mono-tech text-[11px] font-bold tracking-widest uppercase text-amber-400">ABOUT TEAM 7632</p>
+                <h4 id="banner-preview-title" class="text-2xl sm:text-3xl font-extrabold leading-tight drop-shadow">7632 團隊介紹 · An Kang Robotics Maker</h4>
+                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">預覽文字壓在暗金漸層上的清晰度與右側照片構圖是否平衡。</p>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950 text-sky-200 p-3.5 text-xs font-mono-tech overflow-x-auto">
+              <div class="text-[10px] text-slate-400 mb-1">對應 data/site-data.js 設定：</div>
+              <code id="banner-code-preview">about: { ... }</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 2: ABOUT ==================== -->
+    <section id="panel-about" class="tab-panel hidden space-y-6">
+      <div class="tech-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">編輯「關於我們」（歷年大事記・介紹・教練・分組）</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">修改完成後按「一鍵發布到正式官網」，系統會先驗證語法無誤再安全寫入。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="about-save-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網
+          </button>
+          <button type="button" id="about-copy-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            <i class="fa-regular fa-copy mr-1"></i>複製設定碼
+          </button>
+        </div>
+      </div>
+      <div id="about-save-status" class="hidden text-sm font-semibold rounded-xl p-4"></div>
+
+      <div class="tech-card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-timeline text-blue-600 mr-2"></i>歷年大事記（Milestones）</h3>
+            <p class="text-xs text-slate-500 mt-0.5">由新到舊排列；可新增年度里程碑、上下排序或刪除</p>
+          </div>
+          <button type="button" id="add-milestone-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shrink-0">
+            <i class="fa-solid fa-plus"></i><span>新增一筆年度大事記（置頂）</span>
+          </button>
+        </div>
+        <div id="about-milestones-list" class="space-y-3"></div>
+      </div>
+
+      <div class="tech-card p-6 space-y-4">
+        <h3 class="text-lg font-extrabold text-slate-900 pb-2 border-b border-slate-100"><i class="fa-solid fa-align-left text-blue-600 mr-2"></i>團隊簡介與導言文字</h3>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">頂部一句話導言</label>
+          <input id="about-lead-input" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">團隊故事段落</label>
+            <button type="button" id="add-para-btn" class="text-xs font-bold text-blue-700 hover:underline">＋ 新增一段</button>
+          </div>
+          <div id="about-paragraphs-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="tech-card p-6 space-y-4">
+        <h3 class="text-lg font-extrabold text-slate-900 pb-2 border-b border-slate-100"><i class="fa-solid fa-chalkboard-user text-blue-600 mr-2"></i>指導教練專欄</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">指導教練姓名</label><input id="about-advisor-name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">團隊職務</label><input id="about-advisor-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">校內職稱</label><input id="about-advisor-school" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">榮譽與資歷（每行一筆）</label>
+          <textarea id="about-advisor-honors" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        </div>
+      </div>
+
+      <div class="tech-card p-6">
+        <details>
+          <summary class="cursor-pointer font-extrabold text-base text-slate-900 flex items-center justify-between">
+            <span><i class="fa-solid fa-sitemap text-blue-600 mr-2"></i>進階編輯：四大核心分組與 7 大賽季分工（點擊展開）</span>
+            <i class="fa-solid fa-chevron-down text-slate-400"></i>
+          </summary>
+          <div class="mt-5 space-y-6">
+            <div><h4 class="text-sm font-extrabold text-slate-800 mb-3">四大核心專業分組</h4><div id="about-depts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div></div>
+            <div><h4 class="text-sm font-extrabold text-slate-800 mb-3">賽季 7 大實戰分工</h4><div id="about-subteams-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 3: SPONSORS ==================== -->
+    <section id="panel-sponsors" class="tab-panel hidden space-y-6">
+      <div class="tech-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">分年度贊助夥伴管理與 Logo 上傳</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">可新增年度（如 2028）、新增企業與上傳透明背景 Logo；全部新 Logo 會在按「一鍵發布」時自動一起上傳。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="sponsors-save-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網
+          </button>
+          <button type="button" id="sponsors-copy-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            <i class="fa-regular fa-copy mr-1"></i>複製設定碼
+          </button>
+        </div>
+      </div>
+      <div id="sponsors-save-status" class="hidden text-sm font-semibold rounded-xl p-4"></div>
+
+      <div class="tech-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="sp-year-select" class="text-xs font-extrabold text-slate-700">目前管理年度：</label>
+          <select id="sp-year-select" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-bold text-blue-700"></select>
+          <span id="sp-year-count" class="text-xs text-slate-500"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="sp-new-year-input" placeholder="如 2028" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" />
+          <button type="button" id="sp-add-year-btn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shrink-0">
+            <i class="fa-solid fa-plus mr-1"></i>新增年度
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="sp-add-form" class="lg:col-span-5 tech-card p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-building-circle-check text-blue-600 mr-1.5"></i>新增贊助夥伴到此年度</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">贊助分組層級</label>
+            <select id="sp-tier-select" name="tierName" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold"></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">贊助單位名稱（必填）</label><input name="name" required placeholder="例：台積電文教基金會" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">英文名稱／副標</label><input name="nameEn" placeholder="例：TSMC Foundation" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">產業或支持領域</label><input name="category" placeholder="例：精密加工／設備贊助" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">企業官網網址（選填）</label><input name="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">上傳贊助單位 Logo（推薦透明背景 PNG）</label>
+            <label id="sp-logo-dropzone" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-4 text-center cursor-pointer bg-slate-50 transition">
+              <input id="sp-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <div id="sp-logo-preview-wrap" class="hidden mb-2 flex flex-col items-center">
+                <div class="rounded-xl bg-[#16161d] border border-amber-400/40 p-3 w-full flex items-center justify-center">
+                  <img id="sp-logo-preview-img" src="" alt="Logo 預覽" class="max-h-16 max-w-[220px] object-contain bg-white/95 px-3 py-1.5 rounded-lg" />
+                </div>
+                <span id="sp-logo-info" class="text-[11px] font-semibold text-emerald-700 mt-1.5"></span>
+              </div>
+              <div id="sp-logo-placeholder">
+                <i class="fa-solid fa-cloud-arrow-up text-xl text-blue-600 mb-1"></i>
+                <p class="text-xs font-bold text-slate-700">點擊選取或拖曳 Logo 圖檔（PNG / JPG / WebP）</p>
+              </div>
+            </label>
+            <button type="button" id="sp-clear-logo-btn" class="hidden text-xs text-rose-600 hover:underline">清除已選 Logo</button>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-plus mr-1.5"></i>加入至本年度贊助名單
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 tech-card p-6 space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h3 id="sp-list-heading" class="text-lg font-extrabold text-slate-900">現有夥伴名單</h3>
+            <p class="text-xs text-slate-500 mt-0.5">可直接幫既有夥伴「上傳／更換 Logo」或移除；調整完點上方「一鍵發布到正式官網」。</p>
+          </div>
+          <div id="sp-tiers-container" class="space-y-5"></div>
+          <input id="sp-quick-logo-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 4: OUTREACH EVENTS ==================== -->
+    <section id="panel-outreach" class="tab-panel hidden space-y-6">
+      <div class="tech-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">領航與推廣活動管理（新增・上傳照片・排序・刪除）</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">每次辦完營隊、展覽或跨校培訓，直接在此新增並一鍵發布，官網 1 分鐘內自動更新。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="events-save-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網
+          </button>
+          <button type="button" id="events-copy-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            <i class="fa-regular fa-copy mr-1"></i>複製設定碼
+          </button>
+        </div>
+      </div>
+      <div id="events-save-status" class="hidden text-sm font-semibold rounded-xl p-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form id="ev-add-form" class="lg:col-span-5 tech-card p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-calendar-plus text-blue-600 mr-1.5"></i>新增一筆推廣實績（置頂）</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">日期（YYYY-MM）</label><input name="date" required value="2027-01" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" /></div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">活動分類</label>
+              <select name="category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                <option value="科普推廣">科普推廣</option>
+                <option value="創客展覽">創客展覽</option>
+                <option value="夏令營">夏令營</option>
+                <option value="隊伍培訓">隊伍培訓</option>
+                <option value="聯合培訓">聯合培訓</option>
+                <option value="領航總籌">領航總籌</option>
+                <option value="國際交流">國際交流</option>
+                <option value="技術發表">技術發表</option>
+                <option value="公益志工">公益志工</option>
+                <option value="榮耀授旗">榮耀授旗</option>
+                <option value="廣播專訪">廣播專訪</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">活動標題（必填）</label><input name="title" required placeholder="例：2027 寒假偏鄉國小創客機器人營隊" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">活動簡介（30–80 字）</label><textarea name="summary" required rows="3" placeholder="簡述活動內容、合作單位與實作成果..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">專屬貼文或新聞連結（選填，留空則不顯示重複粉專連結）</label><input name="linkUrl" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          <div class="flex items-center gap-2">
+            <input id="ev-highlight-chk" name="highlight" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+            <label for="ev-highlight-chk" class="text-xs font-bold text-slate-700 cursor-pointer">標記為「重點里程碑」（金色側邊條＋星號標籤）</label>
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-700">上傳活動現場照片（選填，最多 2 張，自動壓縮）</label>
+            <input id="ev-photos-input" type="file" accept="image/*" multiple class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold" />
+            <div id="ev-photos-preview" class="grid grid-cols-2 gap-2 pt-1"></div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-plus mr-1.5"></i>加入至活動清單最上方
+          </button>
+        </form>
+
+        <div class="lg:col-span-7 tech-card p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 id="ev-list-heading" class="text-lg font-extrabold text-slate-900">現有推廣實績清單</h3>
+            <span class="text-xs text-slate-500">增刪完記得按上方「一鍵發布」</span>
+          </div>
+          <div id="ev-list-container" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 5: QUICK SETTINGS ==================== -->
+    <section id="panel-quick" class="tab-panel hidden space-y-6">
+      <div class="tech-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">常用設定快改（影片・募款進度・8 月招募開關・企劃書）</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">集中管理最常變動的 4 項關鍵設定，10 秒改完一鍵發布。</p>
+        </div>
+        <button type="button" id="quick-save-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition shrink-0">
+          <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布常用設定
+        </button>
+      </div>
+      <div id="quick-save-status" class="hidden text-sm font-semibold rounded-xl p-4"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 1. YouTube 精華影片 -->
+        <div class="tech-card p-6 space-y-3">
+          <h3 class="font-extrabold text-slate-900"><i class="fa-brands fa-youtube text-red-500 mr-2"></i>首頁＆最新賽季 YouTube 影片</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">YouTube 影片網址（直接貼上分享連結，自動轉成嵌入格式）</label>
+            <input id="qs-video-url" placeholder="https://youtu.be/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">影片區塊標題</label>
+            <input id="qs-video-title" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- 2. 企劃書連結 -->
+        <div class="tech-card p-6 space-y-3">
+          <h3 class="font-extrabold text-slate-900"><i class="fa-solid fa-book-open text-amber-500 mr-2"></i>合作與募款企劃書連結</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">2027 贊助企劃書網址（Canva / Google Drive PDF）</label>
+            <input id="qs-sponsor-packet" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">CSR / ESG 企劃書網址（若與上方相同會自動合併為單一按鈕）</label>
+            <input id="qs-csr-packet" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" />
+          </div>
+        </div>
+
+        <!-- 3. 2027 募款金額進度 -->
+        <div class="tech-card p-6 space-y-3">
+          <h3 class="font-extrabold text-slate-900"><i class="fa-solid fa-hand-holding-dollar text-emerald-600 mr-2"></i>2027 雙區域賽募款進度</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">年度總預算</label><input id="qs-total-budget" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">目前尚待募集</label><input id="qs-shortfall" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">估算備註</label><input id="qs-shortfall-note" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">募款目標期限</label><input id="qs-deadline" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
+          </div>
+        </div>
+
+        <!-- 4. 8 月新生招募開關 -->
+        <div class="tech-card p-6 space-y-3">
+          <h3 class="font-extrabold text-slate-900"><i class="fa-solid fa-bullhorn text-blue-600 mr-2"></i>新生招募開關（每年 8 月切換）</h3>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input id="qs-join-open" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+            <span class="text-sm font-bold text-slate-800">開放「立即填寫新生報名表單」按鈕（勾選並填入下方網址即開放）</span>
+          </label>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">當年度 Google 報名表單網址</label>
+            <input id="qs-join-form-url" placeholder="https://forms.gle/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono-tech" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">非招募期提示標題</label>
+            <input id="qs-join-closed-title" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 6: SEASON ==================== -->
+    <section id="panel-season" class="tab-panel hidden space-y-6">
+      <div id="season-save-status" class="hidden text-sm font-semibold rounded-xl p-4"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <form id="season-form" class="lg:col-span-7 tech-card p-6 space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900">新增年度賽季專頁（每年 3–5 月使用）</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">賽季年份</label><input name="year" value="2027" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono-tech" required /></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">官方賽季主題名稱</label><input name="gameName" placeholder="例：2027 GAME NAME" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required /></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">機型代號（建議 7632-YYYY）</label><input name="robotName" placeholder="例：7632-2027" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">YouTube 精華影片網址（選填）</label><input name="youtubeUrl" placeholder="https://youtu.be/..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">上傳本季代表機器人照片（選填，自動壓縮 &lt; 260KB）</label>
+            <input id="season-hero-file" type="file" accept="image/*" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold" />
+            <div id="season-hero-info" class="hidden text-xs font-semibold text-emerald-700 mt-1"></div>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">賽季摘要</label><textarea name="summary" rows="2" required placeholder="說明本賽季核心挑戰、設計重點與海外戰績..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">機構亮點（每行一點）</label><textarea name="mech" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">電控亮點（每行一點）</label><textarea name="elec" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">程式亮點（每行一點）</label><textarea name="prog" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">代表賽事｜最終排名</label><input name="eventName" placeholder="例：2027.03 FRC 荷蘭區域賽｜聯盟冠軍" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">獲獎名稱</label><input name="awardName" placeholder="例：Autonomous Award" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" /></div>
+          </div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">獲獎關鍵原因</label><textarea name="awardReason" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea></div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+              預覽產生的賽季資料
+            </button>
+            <button type="button" id="season-publish-btn" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵新增並發布至官網
+            </button>
+          </div>
+        </form>
+
+        <div class="lg:col-span-5 tech-card p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">JSON 預覽</h3>
+              <button type="button" id="copy-season-btn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-blue-600 transition">
+                <i class="fa-regular fa-copy mr-1"></i>複製
+              </button>
+            </div>
+            <pre id="season-output" class="bg-slate-950 text-sky-200 text-xs p-4 rounded-xl overflow-auto max-h-[520px] font-mono-tech">填寫左側表單可預覽或直接「一鍵新增並發布至官網」...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 7: IMAGE CHECKER ==================== -->
+    <section id="panel-image" class="tab-panel hidden">
+      <div class="tech-card p-8 max-w-3xl mx-auto space-y-5">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">圖片檔案大小檢查器（建議單張 &lt; 300KB）</h2>
+          <p class="text-sm text-slate-600 mt-1">純瀏覽器端檢驗，不會上傳圖片。</p>
+        </div>
+        <label class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-10 text-center cursor-pointer transition bg-slate-50">
+          <input id="image-file-input" type="file" accept="image/*" multiple class="hidden" />
+          <i class="fa-solid fa-cloud-arrow-up text-3xl text-blue-600 mb-3"></i>
+          <p class="font-bold text-slate-800">點擊選取或拖曳圖片檔案至此</p>
+          <p class="text-xs text-slate-500 mt-1">支援 JPG / PNG / WebP，可一次多選</p>
+        </label>
+        <div id="image-check-results" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 8: CHECKLIST ==================== -->
+    <section id="panel-checklist" class="tab-panel hidden space-y-6">
+      <div class="tech-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">官網年度交接檢核清單</h2>
+          <p class="text-sm text-slate-600 mt-1">勾選狀態自動儲存在目前瀏覽器中，方便幹部逐項驗收。</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div id="checklist-progress-text" class="font-mono-tech text-lg font-extrabold text-blue-700">0 / 15 (0%)</div>
+            <div class="w-44 h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+              <div id="checklist-progress-bar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <button type="button" id="reset-checklist-btn" class="text-xs px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600">重設勾選</button>
+        </div>
+      </div>
+      <div id="checklist-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+  </main>
+
+  <script src="../data/site-data.js"></script>
+  <script src="./studio.js"></script>
+</body>
+</html>

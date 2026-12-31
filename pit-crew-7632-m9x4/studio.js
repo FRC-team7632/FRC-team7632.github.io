@@ -1,0 +1,1442 @@
+/**
+ * FRC Team 7632 幹部線上維護工作室引擎 (Online GitHub Direct Publisher + Localhost Compatible)
+ * - 零後端、零金鑰硬編碼：金鑰僅暫存於操作者瀏覽器，由 GitHub API 伺服器端驗證寫入權限
+ * - 每次發布皆先從 GitHub 取得最新 data/site-data.js → 精準區塊替換 → 瀏覽器端語法與結構預檢 → 單一原子化 Commit 推送
+ */
+(function () {
+  "use strict";
+
+  const GH_OWNER = "FRC-team7632";
+  const GH_REPO = "FRC-team7632.github.io";
+  const GH_BRANCH = "main";
+  const LIVE_URL = "https://frc-team7632.github.io/";
+  const TOKEN_SESSION_KEY = "frc7632_studio_gh_token_sess";
+  const TOKEN_LOCAL_KEY = "frc7632_studio_gh_token_loc";
+
+  let SITE_DATA = window.TEAM7632_DATA ? JSON.parse(JSON.stringify(window.TEAM7632_DATA)) : null;
+  let localApiReady = false;
+  let ghToken = "";
+  let ghConnected = false;
+
+  // Pending binary uploads keyed by repo-relative path (e.g. "assets/images/sponsors/2027-tsmc.png")
+  const pendingBinaryUploads = new Map();
+
+  // =========================================================================
+  // 基礎工具：跳脫、編碼、YouTube 解析、圖片壓縮
+  // =========================================================================
+  function escAttr(v) {
+    return String(v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function escapeJsString(str) {
+    return String(str || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r?\n/g, " ");
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let binary = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToUtf8(b64) {
+    const clean = String(b64 || "").replace(/\s+/g, "");
+    const binary = atob(clean);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function dataUrlToBase64(dataUrl) {
+    const idx = String(dataUrl || "").indexOf(",");
+    return idx === -1 ? "" : dataUrl.slice(idx + 1);
+  }
+
+  function slugify(str) {
+    const ascii = String(str || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 32);
+    return ascii || ("item-" + Date.now().toString(36));
+  }
+
+  function parseYoutubeUrls(inputUrl) {
+    const raw = String(inputUrl || "").trim();
+    if (!raw) return { embedUrl: "", watchUrl: "" };
+    const m = raw.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,15})/);
+    if (!m) return { embedUrl: raw, watchUrl: raw };
+    const id = m[1];
+    return {
+      embedUrl: `https://www.youtube.com/embed/${id}?rel=0`,
+      watchUrl: `https://youtu.be/${id}`
+    };
+  }
+
+  function compressPhotoToJpeg(file, maxW = 1400, maxKB = 260) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("讀取圖片失敗"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("不支援的圖片格式"));
+        img.onload = () => {
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+          let quality = 0.84;
+          let dataUrl = canvas.toDataURL("image/jpeg", quality);
+          while (Math.round((dataUrl.length * 3) / 4 / 1024) > maxKB && quality > 0.45) {
+            quality -= 0.08;
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+          }
+          const sizeKB = Math.round(((dataUrl.length * 3) / 4 / 1024) * 10) / 10;
+          resolve({ dataUrl, sizeKB, width: w, height: h });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function resizeLogoPreserveTransparency(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("讀取 Logo 失敗"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("不支援的圖片格式"));
+        img.onload = () => {
+          const maxW = 600;
+          const maxH = 300;
+          let w = img.naturalWidth;
+          let h = img.naturalHeight;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          if (h > maxH) { w = Math.round((w * maxH) / h); h = maxH; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const isJpeg = file.type === "image/jpeg";
+          const dataUrl = isJpeg ? canvas.toDataURL("image/jpeg", 0.88) : canvas.toDataURL("image/png");
+          const sizeKB = Math.round(((dataUrl.length * 3) / 4 / 1024) * 10) / 10;
+          const ext = isJpeg ? "jpg" : "png";
+          resolve({ dataUrl, sizeKB, width: w, height: h, ext });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // =========================================================================
+  // 精準 JS 區塊定位與語法預檢引擎（與本機 dev-server.js 同規格）
+  // =========================================================================
+  function findBalancedSpan(content, keyPattern, openCh, closeCh) {
+    const match = content.match(keyPattern);
+    if (!match || match.index === undefined) return null;
+    const openIdx = content.indexOf(openCh, match.index);
+    if (openIdx === -1) return null;
+
+    let depth = 0;
+    let inSingle = false;
+    let inDouble = false;
+    let inTemplate = false;
+    let inLineComment = false;
+    let inBlockComment = false;
+
+    for (let i = openIdx; i < content.length; i++) {
+      const ch = content[i];
+      const next = content[i + 1];
+      if (inLineComment) { if (ch === "\n") inLineComment = false; continue; }
+      if (inBlockComment) { if (ch === "*" && next === "/") { inBlockComment = false; i++; } continue; }
+      if (inSingle) { if (ch === "\\") { i++; continue; } if (ch === "'") inSingle = false; continue; }
+      if (inDouble) { if (ch === "\\") { i++; continue; } if (ch === '"') inDouble = false; continue; }
+      if (inTemplate) { if (ch === "\\") { i++; continue; } if (ch === "`") inTemplate = false; continue; }
+
+      if (ch === "/" && next === "/") { inLineComment = true; i++; continue; }
+      if (ch === "/" && next === "*") { inBlockComment = true; i++; continue; }
+      if (ch === "'") { inSingle = true; continue; }
+      if (ch === '"') { inDouble = true; continue; }
+      if (ch === "`") { inTemplate = true; continue; }
+
+      if (ch === openCh) depth++;
+      else if (ch === closeCh) {
+        depth--;
+        if (depth === 0) return { start: openIdx, end: i + 1 };
+      }
+    }
+    return null;
+  }
+
+  function replaceBlock(content, keyPattern, openCh, closeCh, valueObj, indentPrefix) {
+    const span = findBalancedSpan(content, keyPattern, openCh, closeCh);
+    if (!span) throw new Error(`找不到目標區塊：${keyPattern}`);
+    const formatted = JSON.stringify(valueObj, null, 2)
+      .split("\n")
+      .map((line, i) => (i === 0 ? line : indentPrefix + line))
+      .join("\n");
+    return content.slice(0, span.start) + formatted + content.slice(span.end);
+  }
+
+  function validateSiteDataCode(code) {
+    const sandboxWin = {};
+    try {
+      const fn = new Function("window", code + "\n;return window.TEAM7632_DATA;");
+      const parsed = fn(sandboxWin);
+      if (!parsed || !parsed.site || !parsed.about || !parsed.seasons || !parsed.events || !parsed.sponsors || !parsed.join) {
+        throw new Error("資料核心結構不完整");
+      }
+      return parsed;
+    } catch (err) {
+      throw new Error("語法預檢未通過，已中止寫入以保護官網：" + err.message);
+    }
+  }
+
+  function applyBannerPatchToCode(code, targetKey, relImagePath, altText, posPercent) {
+    const posValue = `center ${Math.max(0, Math.min(100, Number(posPercent) || 35))}%`;
+    if (targetKey.startsWith("home-slide-")) {
+      const idx = Number(targetKey.replace("home-slide-", ""));
+      const sStart = code.indexOf("heroSlides:");
+      const sEnd = code.indexOf("heroStats:", sStart);
+      if (sStart === -1 || sEnd === -1) throw new Error("找不到 heroSlides 區塊");
+      let cur = -1;
+      const updated = code.slice(sStart, sEnd).replace(/src:\s*"[^"]*"/g, (m) => {
+        cur++;
+        return cur === idx ? `src: "${escapeJsString(relImagePath)}"` : m;
+      });
+      if (cur < idx) throw new Error("指定的首頁輪播索引超出範圍");
+      return code.slice(0, sStart) + updated + code.slice(sEnd);
+    }
+    const lineRegex = new RegExp(`(${targetKey}:\\s*\\{[^\\n]*\\})`);
+    if (!lineRegex.test(code)) throw new Error(`找不到 pageBanners.${targetKey}`);
+    const replacement = `${targetKey}: { src: "${escapeJsString(relImagePath)}", alt: "${escapeJsString(altText)}", pos: "${posValue}" }`;
+    return code.replace(lineRegex, replacement);
+  }
+
+  // =========================================================================
+  // GitHub REST API 客戶端（單一原子化 Commit 推送）
+  // =========================================================================
+  async function ghRequest(endpoint, method = "GET", body = null) {
+    if (!ghToken) throw new Error("請先在頁面上方輸入幹部授權金鑰並驗證連線");
+    const url = `https://api.github.com${endpoint}${method === "GET" ? (endpoint.includes("?") ? "&" : "?") + "_t=" + Date.now() : ""}`;
+    const resp = await fetch(url, {
+      method,
+      headers: {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(body ? { "Content-Type": "application/json" } : {})
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = await resp.text();
+    let json = null;
+    try { json = text ? JSON.parse(text) : null; } catch (_) {}
+    if (!resp.ok) {
+      const msg = (json && json.message) ? json.message : `HTTP ${resp.status}`;
+      if (resp.status === 401) throw new Error("金鑰無效或已過期，請向老師重新索取幹部金鑰");
+      if (resp.status === 403) throw new Error("金鑰權限不足（請確認已開啟 Contents: Read and write 權限）");
+      throw new Error(`GitHub API 錯誤：${msg}`);
+    }
+    return json;
+  }
+
+  async function fetchFreshSiteDataCodeFromGitHub() {
+    const fileRes = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/contents/data/site-data.js?ref=${GH_BRANCH}`, "GET");
+    return base64ToUtf8(fileRes.content);
+  }
+
+  /**
+   * 單一原子化 Commit 推送：可同時包含新圖片 + 更新後的 data/site-data.js
+   * @param {string} commitMsg
+   * @param {Array<{path: string, base64: string}>} files
+   */
+  async function publishAtomicCommitToGitHub(commitMsg, files) {
+    const refData = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/git/ref/heads/${GH_BRANCH}`, "GET");
+    const parentSha = refData.object.sha;
+    const commitData = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/git/commits/${parentSha}`, "GET");
+    const baseTreeSha = commitData.tree.sha;
+
+    const treeEntries = [];
+    for (const f of files) {
+      const blob = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/git/blobs`, "POST", {
+        content: f.base64,
+        encoding: "base64"
+      });
+      treeEntries.push({ path: f.path, mode: "100644", type: "blob", sha: blob.sha });
+    }
+
+    const newTree = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/git/trees`, "POST", {
+      base_tree: baseTreeSha,
+      tree: treeEntries
+    });
+
+    const newCommit = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/git/commits`, "POST", {
+      message: commitMsg,
+      tree: newTree.sha,
+      parents: [parentSha]
+    });
+
+    await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/git/refs/heads/${GH_BRANCH}`, "PATCH", {
+      sha: newCommit.sha,
+      force: false
+    });
+
+    return {
+      sha: newCommit.sha.slice(0, 7),
+      filesCount: files.length
+    };
+  }
+
+  async function publishSiteDataUpdate(commitMsg, transformCodeFn, extraBinaryFiles = []) {
+    if (!ghConnected) {
+      throw new Error("尚未連線 GitHub，請先在頁面上方輸入「幹部授權金鑰」並按「驗證金鑰並連線」");
+    }
+    const freshCode = await fetchFreshSiteDataCodeFromGitHub();
+    const nextCode = transformCodeFn(freshCode);
+    const validatedData = validateSiteDataCode(nextCode);
+
+    const files = [
+      ...extraBinaryFiles,
+      { path: "data/site-data.js", base64: utf8ToBase64(nextCode) }
+    ];
+    const result = await publishAtomicCommitToGitHub(commitMsg, files);
+    SITE_DATA = JSON.parse(JSON.stringify(validatedData));
+    return result;
+  }
+
+  function renderPublishSuccessHtml(res, hashRoute, detailText) {
+    return `<i class="fa-solid fa-circle-check mr-1.5"></i><strong>發布成功！</strong>（Commit <code>${res.sha}</code>，共更新 ${res.filesCount} 個檔案）${detailText ? " " + detailText : ""} GitHub Pages 約 <strong>1 分鐘</strong>自動建置完成，屆時開啟 <a href="${LIVE_URL}${hashRoute}" target="_blank" class="underline font-extrabold">正式官網 →</a> 並按 <code>Ctrl + F5</code> 檢視！`;
+  }
+
+  // =========================================================================
+  // 頂部連線與金鑰驗證 UI
+  // =========================================================================
+  const modeBadge = document.getElementById("publish-mode-badge");
+  const tokenInput = document.getElementById("gh-token-input");
+  const rememberChk = document.getElementById("gh-remember-checkbox");
+  const connectBtn = document.getElementById("gh-connect-btn");
+  const logoutBtn = document.getElementById("gh-logout-btn");
+  const syncLatestBtn = document.getElementById("gh-sync-latest-btn");
+  const authFeedback = document.getElementById("gh-auth-feedback");
+
+  function setAuthStatus(type, msg) {
+    authFeedback.classList.remove("hidden");
+    const cls = {
+      ok: "bg-emerald-50 text-emerald-800 border border-emerald-200",
+      err: "bg-rose-50 text-rose-700 border border-rose-200",
+      info: "bg-blue-50 text-blue-800 border border-blue-200"
+    }[type] || "bg-slate-100 text-slate-700";
+    authFeedback.className = `text-xs font-semibold rounded-xl px-3.5 py-2.5 ${cls}`;
+    authFeedback.innerHTML = msg;
+  }
+
+  function updateModeBadge() {
+    if (ghConnected) {
+      modeBadge.className = "inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+      modeBadge.innerHTML = '<i class="fa-solid fa-cloud-check"></i><span>線上 GitHub 直連發布已就緒</span>';
+      logoutBtn.classList.remove("hidden");
+      syncLatestBtn.classList.remove("hidden");
+    } else if (localApiReady) {
+      modeBadge.className = "inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-300";
+      modeBadge.innerHTML = '<i class="fa-solid fa-laptop-code"></i><span>本機直存模式（亦可輸入金鑰直發 GitHub）</span>';
+      logoutBtn.classList.add("hidden");
+      syncLatestBtn.classList.add("hidden");
+    } else {
+      modeBadge.className = "inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300";
+      modeBadge.innerHTML = '<i class="fa-solid fa-lock"></i><span>尚未驗證金鑰（僅供預覽）</span>';
+      logoutBtn.classList.add("hidden");
+      syncLatestBtn.classList.add("hidden");
+    }
+  }
+
+  async function verifyAndConnectGitHub(tokenStr, silent = false) {
+    ghToken = String(tokenStr || "").trim();
+    if (!ghToken) {
+      if (!silent) setAuthStatus("err", "請先貼上老師發的幹部授權金鑰（github_pat_...）");
+      return false;
+    }
+    connectBtn.disabled = true;
+    connectBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>驗證中...';
+    try {
+      const repoInfo = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}`, "GET");
+      if (!repoInfo.permissions || !repoInfo.permissions.push) {
+        throw new Error("此金鑰僅具唯讀權限，沒有寫入權限（請確認已設定 Contents: Read and write）");
+      }
+      ghConnected = true;
+      sessionStorage.setItem(TOKEN_SESSION_KEY, ghToken);
+      if (rememberChk.checked) localStorage.setItem(TOKEN_LOCAL_KEY, ghToken);
+      else localStorage.removeItem(TOKEN_LOCAL_KEY);
+
+      // Pull latest data from GitHub so all editors reflect live state
+      const freshCode = await fetchFreshSiteDataCodeFromGitHub();
+      SITE_DATA = JSON.parse(JSON.stringify(validateSiteDataCode(freshCode)));
+      refreshAllEditorsFromSiteData();
+
+      updateModeBadge();
+      setAuthStatus("ok", '<i class="fa-solid fa-shield-check mr-1.5"></i>授權驗證成功！已載入 GitHub 最新版官網資料，現在可直接於下方各分頁「一鍵發布到正式官網」。');
+      return true;
+    } catch (err) {
+      ghConnected = false;
+      updateModeBadge();
+      setAuthStatus("err", '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>' + escAttr(err.message));
+      return false;
+    } finally {
+      connectBtn.disabled = false;
+      connectBtn.innerHTML = '<i class="fa-solid fa-plug-circle-check mr-1.5"></i>驗證金鑰並連線';
+    }
+  }
+
+  connectBtn.addEventListener("click", () => verifyAndConnectGitHub(tokenInput.value, false));
+  logoutBtn.addEventListener("click", () => {
+    ghToken = "";
+    ghConnected = false;
+    tokenInput.value = "";
+    sessionStorage.removeItem(TOKEN_SESSION_KEY);
+    localStorage.removeItem(TOKEN_LOCAL_KEY);
+    updateModeBadge();
+    setAuthStatus("info", "已清除本瀏覽器內之授權金鑰並安全登出。");
+  });
+  syncLatestBtn.addEventListener("click", async () => {
+    if (!ghConnected) return;
+    try {
+      const freshCode = await fetchFreshSiteDataCodeFromGitHub();
+      SITE_DATA = JSON.parse(JSON.stringify(validateSiteDataCode(freshCode)));
+      pendingBinaryUploads.clear();
+      refreshAllEditorsFromSiteData();
+      setAuthStatus("ok", "已從 GitHub 重新同步最新版官網資料！");
+    } catch (err) {
+      setAuthStatus("err", "同步失敗：" + escAttr(err.message));
+    }
+  });
+
+  // Guide toggle
+  const guideBox = document.getElementById("quick-guide-box");
+  document.getElementById("toggle-guide-btn").addEventListener("click", () => guideBox.classList.toggle("hidden"));
+  document.getElementById("close-guide-btn").addEventListener("click", () => guideBox.classList.add("hidden"));
+
+  // =========================================================================
+  // Tab 切換
+  // =========================================================================
+  const tabBtns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".tab-panel");
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-tab");
+      tabBtns.forEach((b) => {
+        const active = b.getAttribute("data-tab") === target;
+        b.className = active
+          ? "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white"
+          : "tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400";
+      });
+      panels.forEach((p) => p.classList.toggle("hidden", p.id !== `panel-${target}`));
+    });
+  });
+
+  // =========================================================================
+  // PANEL 1: BANNER 更換
+  // =========================================================================
+  const BANNER_META = {
+    about: { eyebrow: "ABOUT TEAM 7632 · 團隊介紹", title: "7632 團隊介紹 · An Kang Robotics Maker", route: "../index.html#about", hash: "#about" },
+    seasons: { eyebrow: "SEASONS & COMPETITION RECORDS", title: "賽季專頁與歷年戰績（FRC & FTC）", route: "../index.html#seasons", hash: "#seasons" },
+    outreach: { eyebrow: "LEADERSHIP, SDGS & STEM IMPACT", title: "領航與推廣｜社會影響力與創客實績", route: "../index.html#outreach", hash: "#outreach" },
+    sponsors: { eyebrow: "PARTNERSHIPS · CSR / ESG", title: "攜手實踐 CSR × 科技教育永續", route: "../index.html#sponsors", hash: "#sponsors" },
+    join: { eyebrow: "JOIN TEAM 7632", title: "加入我們｜打造你的世界級機器人", route: "../index.html#join", hash: "#join" },
+    "home-slide-0": { eyebrow: "HOME HERO · SLIDE 1", title: "FRC 7632 TAIWAN｜首頁輪播第 1 張", route: "../index.html#home", hash: "#home" },
+    "home-slide-1": { eyebrow: "HOME HERO · SLIDE 2", title: "FRC 7632 TAIWAN｜首頁輪播第 2 張", route: "../index.html#home", hash: "#home" },
+    "home-slide-2": { eyebrow: "HOME HERO · SLIDE 3", title: "FRC 7632 TAIWAN｜首頁輪播第 3 張", route: "../index.html#home", hash: "#home" },
+    "home-slide-3": { eyebrow: "HOME HERO · SLIDE 4", title: "FRC 7632 TAIWAN｜首頁輪播第 4 張", route: "../index.html#home", hash: "#home" }
+  };
+
+  const targetSelect = document.getElementById("banner-target-select");
+  const bannerFileInput = document.getElementById("banner-file-input");
+  const bannerDropzone = document.getElementById("banner-dropzone");
+  const posSlider = document.getElementById("banner-pos-slider");
+  const posValueEl = document.getElementById("banner-pos-value");
+  const altInput = document.getElementById("banner-alt-input");
+  const previewImg = document.getElementById("banner-preview-img");
+  const previewEyebrow = document.getElementById("banner-preview-eyebrow");
+  const previewTitle = document.getElementById("banner-preview-title");
+  const gotoLink = document.getElementById("banner-goto-page-link");
+  const codePreview = document.getElementById("banner-code-preview");
+  const compressInfo = document.getElementById("banner-compress-info");
+  const applyBtn = document.getElementById("banner-apply-btn");
+  const downloadBtn = document.getElementById("banner-download-btn");
+  const copyCodeBtn = document.getElementById("banner-copy-code-btn");
+  const bannerSaveStatus = document.getElementById("banner-save-status");
+
+  let compressedDataUrl = "";
+  let compressedSizeKB = 0;
+
+  function resolvePreviewPath(relSrc) {
+    if (!relSrc) return "../assets/images/hero-team-1.jpg";
+    if (relSrc.startsWith("./")) return "../" + relSrc.slice(2);
+    return relSrc;
+  }
+
+  function getCurrentBannerConfig(key) {
+    if (!SITE_DATA) return { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%" };
+    if (key.startsWith("home-slide-")) {
+      const idx = Number(key.replace("home-slide-", ""));
+      const sl = (SITE_DATA.site.heroSlides || [])[idx] || {};
+      return { src: sl.src || "./assets/images/hero-team-3.jpg", alt: sl.alt || "FRC 7632", pos: "center 30%" };
+    }
+    return (SITE_DATA.site.pageBanners && SITE_DATA.site.pageBanners[key]) || { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%" };
+  }
+
+  function updateBannerCodePreview() {
+    const key = targetSelect.value;
+    const pos = posSlider.value;
+    const alt = (altInput.value || "FRC Team 7632 Banner").replace(/"/g, '\\"');
+    const relPath = compressedDataUrl ? `./assets/images/banner-${key}.jpg` : (getCurrentBannerConfig(key).src || `./assets/images/banner-${key}.jpg`);
+    codePreview.textContent = key.startsWith("home-slide-")
+      ? `heroSlides[${key.replace("home-slide-", "")}].src = "${relPath}";`
+      : `${key}: { src: "${relPath}", alt: "${alt}", pos: "center ${pos}%" }`;
+  }
+
+  function syncBannerTargetUI() {
+    const key = targetSelect.value;
+    const meta = BANNER_META[key] || BANNER_META.about;
+    const cur = getCurrentBannerConfig(key);
+    previewEyebrow.textContent = meta.eyebrow;
+    previewTitle.textContent = meta.title;
+    gotoLink.href = meta.route;
+    const m = String(cur.pos || "center 35%").match(/(\d+)%/);
+    const pct = m ? Number(m[1]) : 35;
+    if (!compressedDataUrl) {
+      previewImg.src = resolvePreviewPath(cur.src) + "?t=" + Date.now();
+      posSlider.value = pct;
+      posValueEl.textContent = pct + "%";
+      previewImg.style.objectPosition = `center ${pct}%`;
+      altInput.value = cur.alt || "";
+    }
+    updateBannerCodePreview();
+  }
+
+  async function handleNewBannerFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const origKB = Math.round((file.size / 1024) * 10) / 10;
+    compressInfo.classList.remove("hidden");
+    compressInfo.textContent = "正在自動縮放與壓縮圖片...";
+    bannerSaveStatus.classList.add("hidden");
+    try {
+      const res = await compressPhotoToJpeg(file, 1400, 260);
+      compressedDataUrl = res.dataUrl;
+      compressedSizeKB = res.sizeKB;
+      previewImg.src = compressedDataUrl;
+      compressInfo.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>壓縮完成：${origKB} KB → <strong>${res.sizeKB} KB</strong>（${res.width}×${res.height}px）`;
+      applyBtn.disabled = false;
+      downloadBtn.disabled = false;
+      copyCodeBtn.disabled = false;
+      updateBannerCodePreview();
+    } catch (err) {
+      compressInfo.className = "mt-2 text-xs font-semibold rounded-lg px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200";
+      compressInfo.textContent = "圖片處理失敗：" + err.message;
+    }
+  }
+
+  bannerFileInput.addEventListener("change", () => { if (bannerFileInput.files?.[0]) handleNewBannerFile(bannerFileInput.files[0]); });
+  ["dragover", "dragenter"].forEach((ev) => bannerDropzone.addEventListener(ev, (e) => { e.preventDefault(); bannerDropzone.classList.add("border-blue-500", "bg-blue-50/50"); }));
+  ["dragleave", "drop"].forEach((ev) => bannerDropzone.addEventListener(ev, (e) => { e.preventDefault(); bannerDropzone.classList.remove("border-blue-500", "bg-blue-50/50"); }));
+  bannerDropzone.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.[0]) handleNewBannerFile(e.dataTransfer.files[0]); });
+
+  targetSelect.addEventListener("change", () => {
+    compressedDataUrl = "";
+    bannerFileInput.value = "";
+    compressInfo.classList.add("hidden");
+    bannerSaveStatus.classList.add("hidden");
+    applyBtn.disabled = true;
+    downloadBtn.disabled = true;
+    copyCodeBtn.disabled = true;
+    syncBannerTargetUI();
+  });
+  posSlider.addEventListener("input", () => { posValueEl.textContent = posSlider.value + "%"; previewImg.style.objectPosition = `center ${posSlider.value}%`; updateBannerCodePreview(); });
+  altInput.addEventListener("input", updateBannerCodePreview);
+
+  applyBtn.addEventListener("click", async () => {
+    if (!compressedDataUrl) return;
+    const key = targetSelect.value;
+    const meta = BANNER_META[key] || BANNER_META.about;
+    const repoImgPath = `assets/images/banner-${key}.jpg`;
+    const relImgPath = `./${repoImgPath}`;
+
+    applyBtn.disabled = true;
+    applyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在驗證並發布...';
+    try {
+      if (ghConnected) {
+        const res = await publishSiteDataUpdate(
+          `Update banner image: ${key}`,
+          (code) => applyBannerPatchToCode(code, key, relImgPath, altInput.value || meta.title, Number(posSlider.value)),
+          [{ path: repoImgPath, base64: dataUrlToBase64(compressedDataUrl) }]
+        );
+        bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200";
+        bannerSaveStatus.classList.remove("hidden");
+        bannerSaveStatus.innerHTML = renderPublishSuccessHtml(res, meta.hash, `已上傳 ${relImgPath}（${compressedSizeKB} KB）。`);
+      } else if (localApiReady) {
+        const resp = await fetch("/api/update-banner", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetKey: key, dataUrl: compressedDataUrl, altText: altInput.value || meta.title, posPercent: Number(posSlider.value) })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "本機儲存失敗");
+        bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200";
+        bannerSaveStatus.classList.remove("hidden");
+        bannerSaveStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>已本機儲存 <code>${data.savedPath}</code>（${data.sizeKB} KB）！<a href="${meta.route}" target="_blank" class="underline font-extrabold ml-1">本機檢視 →</a>`;
+      } else {
+        throw new Error("請先在頁面上方輸入「幹部授權金鑰」並按「驗證金鑰並連線」");
+      }
+    } catch (err) {
+      bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-rose-50 text-rose-700 border border-rose-200";
+      bannerSaveStatus.classList.remove("hidden");
+      bannerSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      applyBtn.disabled = false;
+      applyBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
+    }
+  });
+
+  downloadBtn.addEventListener("click", () => {
+    if (!compressedDataUrl) return;
+    const a = document.createElement("a");
+    a.href = compressedDataUrl;
+    a.download = `banner-${targetSelect.value}.jpg`;
+    a.click();
+  });
+  copyCodeBtn.addEventListener("click", () => {
+    navigator.clipboard.writeText(codePreview.textContent);
+    copyCodeBtn.innerHTML = '<i class="fa-solid fa-check mr-1"></i>已複製';
+    setTimeout(() => { copyCodeBtn.innerHTML = '<i class="fa-regular fa-copy mr-1"></i>複製設定碼'; }, 1800);
+  });
+
+  // =========================================================================
+  // PANEL 2: ABOUT 關於我們與大事記
+  // =========================================================================
+  let aboutState = {};
+  const leadInput = document.getElementById("about-lead-input");
+  const parasListEl = document.getElementById("about-paragraphs-list");
+  const milestonesListEl = document.getElementById("about-milestones-list");
+  const advisorNameEl = document.getElementById("about-advisor-name");
+  const advisorRoleEl = document.getElementById("about-advisor-role");
+  const advisorSchoolEl = document.getElementById("about-advisor-school");
+  const advisorHonorsEl = document.getElementById("about-advisor-honors");
+  const deptsListEl = document.getElementById("about-depts-list");
+  const subteamsListEl = document.getElementById("about-subteams-list");
+  const aboutSaveBtn = document.getElementById("about-save-btn");
+  const aboutCopyBtn = document.getElementById("about-copy-btn");
+  const aboutSaveStatus = document.getElementById("about-save-status");
+
+  function renderMilestonesEditor() {
+    const list = aboutState.milestones || [];
+    milestonesListEl.innerHTML = list.length ? list.map((m, idx) => `
+      <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+            <input data-ms-field="year" data-ms-idx="${idx}" value="${escAttr(m.year)}" placeholder="年份" class="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono-tech font-bold text-blue-700" />
+            <input data-ms-field="title" data-ms-idx="${idx}" value="${escAttr(m.title)}" placeholder="里程碑標題" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-900" />
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-ms-move="up" data-ms-idx="${idx}" ${idx === 0 ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" data-ms-move="down" data-ms-idx="${idx}" ${idx === list.length - 1 ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" data-ms-del="${idx}" class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs text-rose-700"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <textarea data-ms-field="desc" data-ms-idx="${idx}" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm">${escAttr(m.desc)}</textarea>
+      </div>
+    `).join("") : '<div class="text-sm text-slate-400 text-center py-6">尚無大事記</div>';
+
+    milestonesListEl.querySelectorAll("[data-ms-field]").forEach((el) => {
+      el.addEventListener("input", () => { aboutState.milestones[Number(el.dataset.msIdx)][el.dataset.msField] = el.value; });
+    });
+    milestonesListEl.querySelectorAll("[data-ms-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.msIdx);
+        const swap = btn.dataset.msMove === "up" ? i - 1 : i + 1;
+        if (swap < 0 || swap >= aboutState.milestones.length) return;
+        [aboutState.milestones[i], aboutState.milestones[swap]] = [aboutState.milestones[swap], aboutState.milestones[i]];
+        renderMilestonesEditor();
+      });
+    });
+    milestonesListEl.querySelectorAll("[data-ms-del]").forEach((btn) => {
+      btn.addEventListener("click", () => { aboutState.milestones.splice(Number(btn.dataset.msDel), 1); renderMilestonesEditor(); });
+    });
+  }
+
+  function renderParagraphsEditor() {
+    parasListEl.innerHTML = (aboutState.paragraphsZh || []).map((p, idx) => `
+      <div class="flex items-start gap-2">
+        <textarea data-para-idx="${idx}" rows="3" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">${escAttr(p)}</textarea>
+        <button type="button" data-para-del="${idx}" class="px-2.5 py-2 rounded-lg border border-rose-200 bg-rose-50 text-xs text-rose-700"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    `).join("");
+    parasListEl.querySelectorAll("[data-para-idx]").forEach((el) => {
+      el.addEventListener("input", () => { aboutState.paragraphsZh[Number(el.dataset.paraIdx)] = el.value; });
+    });
+    parasListEl.querySelectorAll("[data-para-del]").forEach((btn) => {
+      btn.addEventListener("click", () => { aboutState.paragraphsZh.splice(Number(btn.dataset.paraDel), 1); renderParagraphsEditor(); });
+    });
+  }
+
+  function renderDeptsEditor() {
+    deptsListEl.innerHTML = (aboutState.departments || []).map((d, idx) => `
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <input data-dept-field="name" data-dept-idx="${idx}" value="${escAttr(d.name)}" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold" />
+          <input data-dept-field="subtitle" data-dept-idx="${idx}" value="${escAttr(d.subtitle)}" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+        </div>
+        <textarea data-dept-field="focus" data-dept-idx="${idx}" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">${escAttr(d.focus)}</textarea>
+        <input data-dept-skills="${idx}" value="${escAttr((d.skills || []).join(", "))}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+      </div>
+    `).join("");
+    deptsListEl.querySelectorAll("[data-dept-field]").forEach((el) => {
+      el.addEventListener("input", () => { aboutState.departments[Number(el.dataset.deptIdx)][el.dataset.deptField] = el.value; });
+    });
+    deptsListEl.querySelectorAll("[data-dept-skills]").forEach((el) => {
+      el.addEventListener("input", () => { aboutState.departments[Number(el.dataset.deptSkills)].skills = el.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean); });
+    });
+
+    subteamsListEl.innerHTML = (aboutState.subteams7 || []).map((st, idx) => `
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+        <input data-st-field="name" data-st-idx="${idx}" value="${escAttr(st.name)}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold" />
+        <input data-st-field="desc" data-st-idx="${idx}" value="${escAttr(st.desc)}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs" />
+      </div>
+    `).join("");
+    subteamsListEl.querySelectorAll("[data-st-field]").forEach((el) => {
+      el.addEventListener("input", () => { aboutState.subteams7[Number(el.dataset.stIdx)][el.dataset.stField] = el.value; });
+    });
+  }
+
+  function loadAboutEditor() {
+    aboutState = SITE_DATA && SITE_DATA.about ? JSON.parse(JSON.stringify(SITE_DATA.about)) : { leadZh: "", paragraphsZh: [], advisor: { name: "", role: "", schoolRole: "", honors: [] }, milestones: [], departments: [], subteams7: [] };
+    leadInput.value = aboutState.leadZh || "";
+    const adv = aboutState.advisor || { name: "", role: "", schoolRole: "", honors: [] };
+    advisorNameEl.value = adv.name || "";
+    advisorRoleEl.value = adv.role || "";
+    advisorSchoolEl.value = adv.schoolRole || "";
+    advisorHonorsEl.value = (adv.honors || []).join("\n");
+    renderMilestonesEditor();
+    renderParagraphsEditor();
+    renderDeptsEditor();
+  }
+
+  leadInput.addEventListener("input", () => { aboutState.leadZh = leadInput.value; });
+  advisorNameEl.addEventListener("input", () => { aboutState.advisor.name = advisorNameEl.value; });
+  advisorRoleEl.addEventListener("input", () => { aboutState.advisor.role = advisorRoleEl.value; });
+  advisorSchoolEl.addEventListener("input", () => { aboutState.advisor.schoolRole = advisorSchoolEl.value; });
+  advisorHonorsEl.addEventListener("input", () => { aboutState.advisor.honors = advisorHonorsEl.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean); });
+  document.getElementById("add-milestone-btn").addEventListener("click", () => {
+    aboutState.milestones.unshift({ year: String(new Date().getFullYear()), title: "", desc: "" });
+    renderMilestonesEditor();
+  });
+  document.getElementById("add-para-btn").addEventListener("click", () => { aboutState.paragraphsZh.push(""); renderParagraphsEditor(); });
+  aboutCopyBtn.addEventListener("click", () => { navigator.clipboard.writeText("about: " + JSON.stringify(aboutState, null, 2) + ","); });
+
+  aboutSaveBtn.addEventListener("click", async () => {
+    aboutSaveBtn.disabled = true;
+    aboutSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在驗證並發布...';
+    try {
+      if (ghConnected) {
+        const res = await publishSiteDataUpdate(
+          "Update About page & milestones via Pit Crew Studio",
+          (code) => replaceBlock(code, /\r?\n  about:\s*\{/, "{", "}", aboutState, "  ")
+        );
+        aboutSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+        aboutSaveStatus.classList.remove("hidden");
+        aboutSaveStatus.innerHTML = renderPublishSuccessHtml(res, "#about", `共 ${aboutState.milestones.length} 筆大事記。`);
+      } else if (localApiReady) {
+        const resp = await fetch("/api/update-about", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aboutState) });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "本機儲存失敗");
+        aboutSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+        aboutSaveStatus.classList.remove("hidden");
+        aboutSaveStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>已本機更新關於我們（共 ${data.milestoneCount} 筆大事記）！`;
+      } else {
+        throw new Error("請先在頁面上方輸入「幹部授權金鑰」並按「驗證金鑰並連線」");
+      }
+    } catch (err) {
+      aboutSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      aboutSaveStatus.classList.remove("hidden");
+      aboutSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      aboutSaveBtn.disabled = false;
+      aboutSaveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
+    }
+  });
+
+  // =========================================================================
+  // PANEL 3: SPONSORS 贊助夥伴與 Logo
+  // =========================================================================
+  let sponsorsByYearState = [];
+  let selectedSpYearIdx = 0;
+  let pendingNewLogo = null; // { dataUrl, sizeKB, ext }
+  let quickLogoTarget = null;
+
+  const spYearSelect = document.getElementById("sp-year-select");
+  const spYearCount = document.getElementById("sp-year-count");
+  const spNewYearInput = document.getElementById("sp-new-year-input");
+  const spTierSelect = document.getElementById("sp-tier-select");
+  const spAddForm = document.getElementById("sp-add-form");
+  const spLogoFile = document.getElementById("sp-logo-file");
+  const spLogoDropzone = document.getElementById("sp-logo-dropzone");
+  const spLogoPreviewWrap = document.getElementById("sp-logo-preview-wrap");
+  const spLogoPreviewImg = document.getElementById("sp-logo-preview-img");
+  const spLogoPlaceholder = document.getElementById("sp-logo-placeholder");
+  const spLogoInfo = document.getElementById("sp-logo-info");
+  const spClearLogoBtn = document.getElementById("sp-clear-logo-btn");
+  const spListHeading = document.getElementById("sp-list-heading");
+  const spTiersContainer = document.getElementById("sp-tiers-container");
+  const spQuickLogoInput = document.getElementById("sp-quick-logo-input");
+  const sponsorsSaveBtn = document.getElementById("sponsors-save-btn");
+  const sponsorsSaveStatus = document.getElementById("sponsors-save-status");
+
+  async function stageSponsorLogo(year, nameSlug, logoObj) {
+    const repoPath = `assets/images/sponsors/${year}-${slugify(nameSlug)}.${logoObj.ext}`;
+    if (localApiReady && !ghConnected) {
+      const resp = await fetch("/api/upload-sponsor-logo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ year, slug: nameSlug, dataUrl: logoObj.dataUrl })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || "本機 Logo 儲存失敗");
+      return data.savedPath;
+    }
+    pendingBinaryUploads.set(repoPath, { base64: dataUrlToBase64(logoObj.dataUrl), previewDataUrl: logoObj.dataUrl });
+    return `./${repoPath}`;
+  }
+
+  function clearNewSponsorLogo() {
+    pendingNewLogo = null;
+    spLogoFile.value = "";
+    spLogoPreviewWrap.classList.add("hidden");
+    spLogoPlaceholder.classList.remove("hidden");
+    spClearLogoBtn.classList.add("hidden");
+  }
+
+  async function handleNewSponsorLogoFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      const res = await resizeLogoPreserveTransparency(file);
+      pendingNewLogo = res;
+      spLogoPreviewImg.src = res.dataUrl;
+      spLogoInfo.textContent = `已準備 Logo：${res.width}×${res.height}px（${res.sizeKB} KB）`;
+      spLogoPreviewWrap.classList.remove("hidden");
+      spLogoPlaceholder.classList.add("hidden");
+      spClearLogoBtn.classList.remove("hidden");
+    } catch (err) { alert("Logo 處理失敗：" + err.message); }
+  }
+
+  spLogoFile.addEventListener("change", () => { if (spLogoFile.files?.[0]) handleNewSponsorLogoFile(spLogoFile.files[0]); });
+  ["dragover", "dragenter"].forEach((ev) => spLogoDropzone.addEventListener(ev, (e) => { e.preventDefault(); spLogoDropzone.classList.add("border-blue-500", "bg-blue-50/50"); }));
+  ["dragleave", "drop"].forEach((ev) => spLogoDropzone.addEventListener(ev, (e) => { e.preventDefault(); spLogoDropzone.classList.remove("border-blue-500", "bg-blue-50/50"); }));
+  spLogoDropzone.addEventListener("drop", (e) => { if (e.dataTransfer?.files?.[0]) handleNewSponsorLogoFile(e.dataTransfer.files[0]); });
+  spClearLogoBtn.addEventListener("click", clearNewSponsorLogo);
+
+  function renderSponsorsManager() {
+    if (!sponsorsByYearState.length) return;
+    if (selectedSpYearIdx >= sponsorsByYearState.length) selectedSpYearIdx = 0;
+
+    spYearSelect.innerHTML = sponsorsByYearState.map((y, i) => `<option value="${i}" ${i === selectedSpYearIdx ? "selected" : ""}>${escAttr(y.label || y.year + " 賽季")}</option>`).join("");
+    const curYearObj = sponsorsByYearState[selectedSpYearIdx];
+    const totalItems = (curYearObj.tiers || []).reduce((acc, t) => acc + (t.items || []).filter((it) => !it.isRecruitingSlot).length, 0);
+    spYearCount.textContent = `本年度共 ${totalItems} 家正式夥伴`;
+    spListHeading.textContent = `${curYearObj.label || curYearObj.year + " 賽季"} 現有夥伴名單`;
+
+    const tierNames = (curYearObj.tiers || []).map((t) => t.tierName);
+    const allTierOptions = Array.from(new Set([...tierNames, "教育指導與主辦單位", `${curYearObj.year} 企業與技術贊助夥伴`, "企業公益、基金會與地方社團支持"]));
+    spTierSelect.innerHTML = allTierOptions.map((tn) => `<option value="${escAttr(tn)}">${escAttr(tn)}</option>`).join("");
+    const corpOpt = allTierOptions.find((tn) => tn.includes("企業") || tn.includes("科技"));
+    if (corpOpt) spTierSelect.value = corpOpt;
+
+    spTiersContainer.innerHTML = (curYearObj.tiers || []).map((tier, tIdx) => `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+          <h4 class="text-sm font-extrabold text-slate-900">${escAttr(tier.tierName)}</h4>
+          <span class="text-[11px] font-mono-tech text-slate-400">${(tier.items || []).length} 項</span>
+        </div>
+        <div class="space-y-2">
+          ${(tier.items || []).map((item, iIdx) => {
+            const repoKey = item.logoUrl && item.logoUrl.startsWith("./") ? item.logoUrl.slice(2) : "";
+            const staged = repoKey ? pendingBinaryUploads.get(repoKey) : null;
+            const logoSrc = staged ? staged.previewDataUrl : (item.logoUrl ? resolvePreviewPath(item.logoUrl) : "");
+            return `
+              <div class="rounded-xl border ${item.isRecruitingSlot ? "border-dashed border-amber-300 bg-amber-50/40" : "border-slate-200 bg-slate-50/70"} p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-16 h-11 rounded-lg bg-[#16161d] border border-slate-300 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                    ${logoSrc ? `<img src="${escAttr(logoSrc)}" alt="${escAttr(item.name)}" class="max-w-full max-h-full object-contain bg-white/95 rounded px-1 py-0.5" />` : `<span class="text-[10px] text-amber-300 font-bold text-center">${item.isRecruitingSlot ? "招商卡" : "無Logo"}</span>`}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-slate-900 truncate">${escAttr(item.name)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escAttr(item.category || "")}${staged ? ' <span class="text-emerald-600 font-bold">（新 Logo 待發布）</span>' : ""}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${!item.isRecruitingSlot ? `<button type="button" data-sp-upload-logo="${tIdx}:${iIdx}" class="px-2.5 py-1.5 rounded-lg bg-white border border-blue-200 hover:bg-blue-50 text-blue-700 font-bold text-xs"><i class="fa-solid fa-image mr-1"></i>${item.logoUrl ? "更換 Logo" : "上傳 Logo"}</button>` : ""}
+                  <button type="button" data-sp-del="${tIdx}:${iIdx}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `).join("");
+
+    spTiersContainer.querySelectorAll("[data-sp-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [tIdx, iIdx] = btn.dataset.spDel.split(":").map(Number);
+        sponsorsByYearState[selectedSpYearIdx].tiers[tIdx].items.splice(iIdx, 1);
+        renderSponsorsManager();
+      });
+    });
+    spTiersContainer.querySelectorAll("[data-sp-upload-logo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [tIdx, iIdx] = btn.dataset.spUploadLogo.split(":").map(Number);
+        quickLogoTarget = { tIdx, iIdx };
+        spQuickLogoInput.value = "";
+        spQuickLogoInput.click();
+      });
+    });
+  }
+
+  spQuickLogoInput.addEventListener("change", async () => {
+    const file = spQuickLogoInput.files?.[0];
+    if (!file || !quickLogoTarget) return;
+    const { tIdx, iIdx } = quickLogoTarget;
+    const curYearObj = sponsorsByYearState[selectedSpYearIdx];
+    const targetItem = curYearObj.tiers[tIdx].items[iIdx];
+    try {
+      const res = await resizeLogoPreserveTransparency(file);
+      targetItem.logoUrl = await stageSponsorLogo(curYearObj.year, targetItem.nameEn || targetItem.name, res);
+      renderSponsorsManager();
+      sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+      sponsorsSaveStatus.classList.remove("hidden");
+      sponsorsSaveStatus.innerHTML = `<i class="fa-solid fa-image mr-1.5"></i>已為「<strong>${escAttr(targetItem.name)}</strong>」準備好 Logo（${res.sizeKB} KB）！請點上方「<strong>一鍵發布到正式官網</strong>」一次寫入。`;
+    } catch (err) { alert("上傳 Logo 失敗：" + err.message); }
+  });
+
+  spYearSelect.addEventListener("change", () => { selectedSpYearIdx = Number(spYearSelect.value) || 0; renderSponsorsManager(); });
+  document.getElementById("sp-add-year-btn").addEventListener("click", () => {
+    const yr = String(spNewYearInput.value || "").replace(/[^0-9]/g, "");
+    if (!yr || yr.length !== 4) { alert("請輸入 4 位數西元年份（例如 2028）"); return; }
+    const existing = sponsorsByYearState.findIndex((y) => y.year === yr);
+    if (existing !== -1) { selectedSpYearIdx = existing; renderSponsorsManager(); return; }
+    sponsorsByYearState.forEach((y) => { y.label = `${y.year} 賽季`; y.recruiting = false; });
+    sponsorsByYearState.unshift({
+      year: yr,
+      label: `${yr} 賽季（最新）`,
+      statusNote: `${yr} 新賽季現正開放企業技術合作、設備加工與經費贊助洽詢`,
+      recruiting: true,
+      tiers: [
+        {
+          tierName: "教育指導與主辦單位",
+          tierNameEn: "Educational Guidance & Host",
+          items: [
+            { name: "新北市政府教育局", nameEn: "New Taipei City Education Dept.", category: "教育指導單位", url: "https://www.ntpc.edu.tw/", logoUrl: "" },
+            { name: "新北市立安康高級中學", nameEn: "An Kang High School", category: "主辦學校與人才中心基地", url: "https://www.akhs.ntpc.edu.tw/", logoUrl: "" }
+          ]
+        },
+        {
+          tierName: `${yr} 企業與技術贊助夥伴`,
+          tierNameEn: `${yr} Corporate & Technology Partners`,
+          items: [{ name: `誠摯邀請成為 ${yr} 賽季贊助夥伴`, nameEn: `Become Our ${yr} Season Sponsor`, category: "冠名夥伴・機身曝光・夢想支持熱烈招募中", url: "#sponsor-contact-box", logoUrl: "", isRecruitingSlot: true }]
+        }
+      ]
+    });
+    spNewYearInput.value = "";
+    selectedSpYearIdx = 0;
+    renderSponsorsManager();
+  });
+
+  spAddForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(spAddForm);
+    const curYearObj = sponsorsByYearState[selectedSpYearIdx];
+    const tierName = String(fd.get("tierName") || "企業與技術贊助夥伴").trim();
+    const name = String(fd.get("name") || "").trim();
+    const nameEn = String(fd.get("nameEn") || "").trim();
+    const category = String(fd.get("category") || "企業贊助夥伴").trim();
+    const url = String(fd.get("url") || "#").trim() || "#";
+    if (!name) return;
+
+    let logoUrl = "";
+    if (pendingNewLogo) {
+      try { logoUrl = await stageSponsorLogo(curYearObj.year, nameEn || name, pendingNewLogo); }
+      catch (err) { alert("Logo 準備失敗：" + err.message); return; }
+    }
+
+    let tierObj = curYearObj.tiers.find((t) => t.tierName === tierName);
+    if (!tierObj) { tierObj = { tierName, tierNameEn: "", items: [] }; curYearObj.tiers.push(tierObj); }
+    const slotIdx = tierObj.items.findIndex((it) => it.isRecruitingSlot);
+    const newItem = { name, nameEn, category, url, logoUrl };
+    if (slotIdx !== -1) tierObj.items.splice(slotIdx, 0, newItem); else tierObj.items.push(newItem);
+
+    spAddForm.reset();
+    clearNewSponsorLogo();
+    renderSponsorsManager();
+    sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+    sponsorsSaveStatus.classList.remove("hidden");
+    sponsorsSaveStatus.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>已將「<strong>${escAttr(name)}</strong>」加入 ${escAttr(curYearObj.year)} 年度名單！請點擊上方「<strong>一鍵發布到正式官網</strong>」。`;
+  });
+
+  document.getElementById("sponsors-copy-btn").addEventListener("click", () => {
+    navigator.clipboard.writeText("byYear: " + JSON.stringify(sponsorsByYearState, null, 2) + ",");
+  });
+
+  sponsorsSaveBtn.addEventListener("click", async () => {
+    sponsorsSaveBtn.disabled = true;
+    sponsorsSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在上傳 Logo 並發布...';
+    try {
+      if (ghConnected) {
+        const extraFiles = [];
+        for (const [p, v] of pendingBinaryUploads.entries()) {
+          if (p.startsWith("assets/images/sponsors/")) extraFiles.push({ path: p, base64: v.base64 });
+        }
+        const res = await publishSiteDataUpdate(
+          "Update annual sponsors & logos via Pit Crew Studio",
+          (code) => replaceBlock(code, /\r?\n    byYear:\s*\[/, "[", "]", sponsorsByYearState, "    "),
+          extraFiles
+        );
+        extraFiles.forEach((f) => pendingBinaryUploads.delete(f.path));
+        renderSponsorsManager();
+        sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+        sponsorsSaveStatus.classList.remove("hidden");
+        sponsorsSaveStatus.innerHTML = renderPublishSuccessHtml(res, "#sponsors", `已更新 ${sponsorsByYearState.length} 個年度名單${extraFiles.length ? `（含 ${extraFiles.length} 張新 Logo）` : ""}。`);
+      } else if (localApiReady) {
+        const resp = await fetch("/api/update-sponsors", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ byYear: sponsorsByYearState }) });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) throw new Error(data.error || "本機儲存失敗");
+        sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+        sponsorsSaveStatus.classList.remove("hidden");
+        sponsorsSaveStatus.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>已本機更新 ${data.yearCount} 個年度贊助名單！`;
+      } else {
+        throw new Error("請先在頁面上方輸入「幹部授權金鑰」並按「驗證金鑰並連線」");
+      }
+    } catch (err) {
+      sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      sponsorsSaveStatus.classList.remove("hidden");
+      sponsorsSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      sponsorsSaveBtn.disabled = false;
+      sponsorsSaveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
+    }
+  });
+
+  // =========================================================================
+  // PANEL 4: OUTREACH 推廣活動管理（NEW！）
+  // =========================================================================
+  let eventsState = [];
+  let pendingEventPhotos = []; // [{ dataUrl, sizeKB, label }]
+  const evAddForm = document.getElementById("ev-add-form");
+  const evPhotosInput = document.getElementById("ev-photos-input");
+  const evPhotosPreview = document.getElementById("ev-photos-preview");
+  const evListHeading = document.getElementById("ev-list-heading");
+  const evListContainer = document.getElementById("ev-list-container");
+  const eventsSaveBtn = document.getElementById("events-save-btn");
+  const eventsSaveStatus = document.getElementById("events-save-status");
+
+  evPhotosInput.addEventListener("change", async () => {
+    pendingEventPhotos = [];
+    evPhotosPreview.innerHTML = "";
+    const files = Array.from(evPhotosInput.files || []).slice(0, 2);
+    for (const f of files) {
+      try {
+        const res = await compressPhotoToJpeg(f, 1200, 220);
+        pendingEventPhotos.push({ ...res, label: f.name.replace(/\.[^.]+$/, "") });
+      } catch (err) { alert("照片壓縮失敗：" + err.message); }
+    }
+    evPhotosPreview.innerHTML = pendingEventPhotos.map((p, i) => `
+      <div class="rounded-lg overflow-hidden border border-slate-200 bg-slate-50">
+        <img src="${p.dataUrl}" class="w-full h-24 object-cover" />
+        <div class="text-[10px] px-2 py-1 text-emerald-700 font-bold">圖 ${i + 1}：${p.sizeKB} KB</div>
+      </div>
+    `).join("");
+  });
+
+  function renderEventsManager() {
+    evListHeading.textContent = `現有推廣實績清單（共 ${eventsState.length} 筆）`;
+    evListContainer.innerHTML = eventsState.map((ev, idx) => `
+      <div class="rounded-xl border ${ev.highlight ? "border-l-4 border-l-amber-400 border-slate-200" : "border-slate-200"} bg-slate-50/70 p-3.5 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">${escAttr(ev.date)}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escAttr(ev.category)}</span>
+            ${ev.highlight ? '<span class="text-[10px] font-bold text-amber-700">★ 重點</span>' : ""}
+            ${ev.images && ev.images.length ? `<span class="text-[10px] font-bold text-emerald-700"><i class="fa-solid fa-image mr-0.5"></i>${ev.images.length} 張圖</span>` : ""}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-ev-move="up" data-ev-idx="${idx}" ${idx === 0 ? "disabled" : ""} class="px-2 py-1 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" data-ev-move="down" data-ev-idx="${idx}" ${idx === eventsState.length - 1 ? "disabled" : ""} class="px-2 py-1 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" data-ev-del="${idx}" class="px-2 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <input data-ev-field="title" data-ev-idx="${idx}" value="${escAttr(ev.title)}" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm font-bold text-slate-900" />
+        <textarea data-ev-field="summary" data-ev-idx="${idx}" rows="2" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600">${escAttr(ev.summary)}</textarea>
+      </div>
+    `).join("");
+
+    evListContainer.querySelectorAll("[data-ev-field]").forEach((el) => {
+      el.addEventListener("input", () => { eventsState[Number(el.dataset.evIdx)][el.dataset.evField] = el.value; });
+    });
+    evListContainer.querySelectorAll("[data-ev-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.evIdx);
+        const swap = btn.dataset.evMove === "up" ? i - 1 : i + 1;
+        if (swap < 0 || swap >= eventsState.length) return;
+        [eventsState[i], eventsState[swap]] = [eventsState[swap], eventsState[i]];
+        renderEventsManager();
+      });
+    });
+    evListContainer.querySelectorAll("[data-ev-del]").forEach((btn) => {
+      btn.addEventListener("click", () => { eventsState.splice(Number(btn.dataset.evDel), 1); renderEventsManager(); });
+    });
+  }
+
+  evAddForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(evAddForm);
+    const date = String(fd.get("date") || "").trim();
+    const year = date.slice(0, 4) || String(new Date().getFullYear());
+    const title = String(fd.get("title") || "").trim();
+    const summary = String(fd.get("summary") || "").trim();
+    const category = String(fd.get("category") || "科普推廣").trim();
+    const linkUrl = String(fd.get("linkUrl") || "").trim();
+    const highlight = Boolean(fd.get("highlight"));
+    if (!title) return;
+
+    const images = pendingEventPhotos.map((p, i) => {
+      const repoPath = `assets/images/events/ev-${date.replace(/[^0-9-]/g, "")}-${Date.now().toString(36)}-${i + 1}.jpg`;
+      pendingBinaryUploads.set(repoPath, { base64: dataUrlToBase64(p.dataUrl), previewDataUrl: p.dataUrl });
+      return { label: title, url: `./${repoPath}` };
+    });
+
+    eventsState.unshift({
+      date, year, category, highlight, title, summary, images,
+      linkUrl: linkUrl || "",
+      linkLabel: linkUrl ? "查看活動紀錄" : ""
+    });
+
+    evAddForm.reset();
+    pendingEventPhotos = [];
+    evPhotosPreview.innerHTML = "";
+    renderEventsManager();
+    eventsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+    eventsSaveStatus.classList.remove("hidden");
+    eventsSaveStatus.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>已新增「<strong>${escAttr(title)}</strong>」到清單頂部！請點上方「<strong>一鍵發布到正式官網</strong>」。`;
+  });
+
+  document.getElementById("events-copy-btn").addEventListener("click", () => {
+    navigator.clipboard.writeText("events: " + JSON.stringify(eventsState, null, 2) + ",");
+  });
+
+  eventsSaveBtn.addEventListener("click", async () => {
+    eventsSaveBtn.disabled = true;
+    eventsSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在驗證並發布...';
+    try {
+      const extraFiles = [];
+      for (const [p, v] of pendingBinaryUploads.entries()) {
+        if (p.startsWith("assets/images/events/")) extraFiles.push({ path: p, base64: v.base64 });
+      }
+      const res = await publishSiteDataUpdate(
+        `Update outreach events (${eventsState.length} items) via Pit Crew Studio`,
+        (code) => replaceBlock(code, /\r?\n  events:\s*\[/, "[", "]", eventsState, "  "),
+        extraFiles
+      );
+      extraFiles.forEach((f) => pendingBinaryUploads.delete(f.path));
+      eventsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+      eventsSaveStatus.classList.remove("hidden");
+      eventsSaveStatus.innerHTML = renderPublishSuccessHtml(res, "#outreach", `共 ${eventsState.length} 筆推廣實績。`);
+    } catch (err) {
+      eventsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      eventsSaveStatus.classList.remove("hidden");
+      eventsSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      eventsSaveBtn.disabled = false;
+      eventsSaveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
+    }
+  });
+
+  // =========================================================================
+  // PANEL 5: QUICK SETTINGS 常用設定快改（NEW！）
+  // =========================================================================
+  const qsVideoUrl = document.getElementById("qs-video-url");
+  const qsVideoTitle = document.getElementById("qs-video-title");
+  const qsSponsorPacket = document.getElementById("qs-sponsor-packet");
+  const qsCsrPacket = document.getElementById("qs-csr-packet");
+  const qsTotalBudget = document.getElementById("qs-total-budget");
+  const qsShortfall = document.getElementById("qs-shortfall");
+  const qsShortfallNote = document.getElementById("qs-shortfall-note");
+  const qsDeadline = document.getElementById("qs-deadline");
+  const qsJoinOpen = document.getElementById("qs-join-open");
+  const qsJoinFormUrl = document.getElementById("qs-join-form-url");
+  const qsJoinClosedTitle = document.getElementById("qs-join-closed-title");
+  const quickSaveBtn = document.getElementById("quick-save-btn");
+  const quickSaveStatus = document.getElementById("quick-save-status");
+
+  function loadQuickSettings() {
+    if (!SITE_DATA) return;
+    const fv = SITE_DATA.site.featuredVideo || {};
+    const ct = SITE_DATA.site.contact || {};
+    const fr = (SITE_DATA.sponsors && SITE_DATA.sponsors.fundraising2027) || {};
+    const jn = SITE_DATA.join || {};
+
+    qsVideoUrl.value = fv.watchUrl || fv.embedUrl || "";
+    qsVideoTitle.value = fv.title || "";
+    qsSponsorPacket.value = ct.sponsorPacketUrl || "";
+    qsCsrPacket.value = ct.csrProposalPdfUrl || "";
+    qsTotalBudget.value = fr.totalBudget || "";
+    qsShortfall.value = fr.shortfall || "";
+    qsShortfallNote.value = fr.shortfallNote || "";
+    qsDeadline.value = fr.deadline || "";
+    qsJoinOpen.checked = Boolean(jn.isRecruitingOpen);
+    qsJoinFormUrl.value = ct.joinFormUrl || "";
+    qsJoinClosedTitle.value = jn.closedNoticeTitle || "";
+  }
+
+  quickSaveBtn.addEventListener("click", async () => {
+    quickSaveBtn.disabled = true;
+    quickSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在發布設定...';
+    try {
+      const yt = parseYoutubeUrls(qsVideoUrl.value);
+      const res = await publishSiteDataUpdate("Update quick settings (video/fundraising/recruitment) via Pit Crew Studio", (code) => {
+        const cur = validateSiteDataCode(code);
+        const nextVideo = Object.assign({}, cur.site.featuredVideo || {}, {
+          title: qsVideoTitle.value.trim() || (cur.site.featuredVideo?.title || ""),
+          embedUrl: yt.embedUrl,
+          watchUrl: yt.watchUrl
+        });
+        const nextContact = Object.assign({}, cur.site.contact || {}, {
+          sponsorPacketUrl: qsSponsorPacket.value.trim(),
+          csrProposalPdfUrl: qsCsrPacket.value.trim(),
+          joinFormUrl: qsJoinFormUrl.value.trim()
+        });
+        const nextFund = Object.assign({}, cur.sponsors.fundraising2027 || {}, {
+          totalBudget: qsTotalBudget.value.trim(),
+          shortfall: qsShortfall.value.trim(),
+          shortfallNote: qsShortfallNote.value.trim(),
+          deadline: qsDeadline.value.trim()
+        });
+
+        let updated = replaceBlock(code, /\r?\n    featuredVideo:\s*\{/, "{", "}", nextVideo, "    ");
+        updated = replaceBlock(updated, /\r?\n    contact:\s*\{/, "{", "}", nextContact, "    ");
+        updated = replaceBlock(updated, /\r?\n    fundraising2027:\s*\{/, "{", "}", nextFund, "    ");
+        updated = updated.replace(/isRecruitingOpen:\s*(true|false)/, `isRecruitingOpen: ${qsJoinOpen.checked ? "true" : "false"}`);
+        updated = updated.replace(/closedNoticeTitle:\s*"[^"]*"/, `closedNoticeTitle: "${escapeJsString(qsJoinClosedTitle.value.trim())}"`);
+        // Also sync first season's YouTube embed URL if set
+        if (yt.embedUrl) {
+          updated = updated.replace(/youtubeEmbedUrl:\s*"[^"]*"/, `youtubeEmbedUrl: "${escapeJsString(yt.embedUrl)}"`);
+        }
+        return updated;
+      });
+      quickSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+      quickSaveStatus.classList.remove("hidden");
+      quickSaveStatus.innerHTML = renderPublishSuccessHtml(res, "#home", "常用設定已全部更新！");
+    } catch (err) {
+      quickSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      quickSaveStatus.classList.remove("hidden");
+      quickSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      quickSaveBtn.disabled = false;
+      quickSaveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布常用設定';
+    }
+  });
+
+  // =========================================================================
+  // PANEL 6: SEASON 新增賽季（支援預覽 + 一鍵發布）
+  // =========================================================================
+  const seasonForm = document.getElementById("season-form");
+  const seasonHeroFile = document.getElementById("season-hero-file");
+  const seasonHeroInfo = document.getElementById("season-hero-info");
+  const seasonOutput = document.getElementById("season-output");
+  const seasonPublishBtn = document.getElementById("season-publish-btn");
+  const seasonSaveStatus = document.getElementById("season-save-status");
+  let pendingSeasonHero = null;
+
+  seasonHeroFile.addEventListener("change", async () => {
+    const f = seasonHeroFile.files?.[0];
+    if (!f) return;
+    try {
+      pendingSeasonHero = await compressPhotoToJpeg(f, 1400, 250);
+      seasonHeroInfo.classList.remove("hidden");
+      seasonHeroInfo.textContent = `已壓縮賽季代表照：${pendingSeasonHero.width}×${pendingSeasonHero.height}px（${pendingSeasonHero.sizeKB} KB）`;
+    } catch (err) { alert("照片壓縮失敗：" + err.message); }
+  });
+
+  function splitLines(v) {
+    return String(v || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  }
+
+  function buildSeasonObjectFromForm() {
+    const fd = new FormData(seasonForm);
+    const yr = String(fd.get("year") || "2027").trim();
+    const evParts = String(fd.get("eventName") || "").split("｜");
+    const yt = parseYoutubeUrls(fd.get("youtubeUrl"));
+    const heroRelPath = pendingSeasonHero ? `./assets/images/season-${yr}.jpg` : "";
+    return {
+      year: yr,
+      gameName: String(fd.get("gameName") || "NEW SEASON").trim(),
+      robotName: String(fd.get("robotName") || `7632-${yr}`).trim(),
+      tagline: String(fd.get("summary") || "").trim().slice(0, 56),
+      status: "最新賽季",
+      heroImage: heroRelPath,
+      tbaSeasonUrl: `https://www.thebluealliance.com/team/7632/${yr}`,
+      summary: String(fd.get("summary") || "").trim(),
+      specs: {
+        mechanical: splitLines(fd.get("mech")),
+        electrical: splitLines(fd.get("elec")),
+        programming: splitLines(fd.get("prog"))
+      },
+      results: [
+        {
+          event: (evParts[0] || `${yr} 區域賽`).trim(),
+          ranking: (evParts[1] || "參賽完賽").trim(),
+          awards: [{ name: String(fd.get("awardName") || "賽事亮點").trim(), reason: String(fd.get("awardReason") || "").trim() }]
+        }
+      ],
+      media: {
+        youtubeEmbedUrl: yt.embedUrl,
+        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
+        githubUrl: "https://github.com/team7632",
+        cadUrl: "",
+        notebookSummary: "收錄本賽季機器人設計、測試除錯與國際賽實戰紀錄。"
+      }
+    };
+  }
+
+  seasonForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    seasonOutput.textContent = JSON.stringify(buildSeasonObjectFromForm(), null, 2) + ",";
+  });
+  document.getElementById("copy-season-btn").addEventListener("click", () => navigator.clipboard.writeText(seasonOutput.textContent));
+
+  seasonPublishBtn.addEventListener("click", async () => {
+    if (!seasonForm.reportValidity()) return;
+    const newSeason = buildSeasonObjectFromForm();
+    seasonOutput.textContent = JSON.stringify(newSeason, null, 2) + ",";
+
+    seasonPublishBtn.disabled = true;
+    seasonPublishBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在發布新賽季...';
+    try {
+      const extraFiles = pendingSeasonHero
+        ? [{ path: `assets/images/season-${newSeason.year}.jpg`, base64: dataUrlToBase64(pendingSeasonHero.dataUrl) }]
+        : [];
+      const res = await publishSiteDataUpdate(
+        `Add ${newSeason.year} season (${newSeason.gameName}) via Pit Crew Studio`,
+        (code) => {
+          const cur = validateSiteDataCode(code);
+          const nextSeasons = JSON.parse(JSON.stringify(cur.seasons || []));
+          nextSeasons.forEach((s) => { if (s.status === "最新賽季") s.status = "歷屆賽季"; });
+          const existIdx = nextSeasons.findIndex((s) => String(s.year) === String(newSeason.year));
+          if (existIdx !== -1) nextSeasons[existIdx] = newSeason;
+          else nextSeasons.unshift(newSeason);
+          return replaceBlock(code, /\r?\n  seasons:\s*\[/, "[", "]", nextSeasons, "  ");
+        },
+        extraFiles
+      );
+      pendingSeasonHero = null;
+      seasonHeroFile.value = "";
+      seasonHeroInfo.classList.add("hidden");
+      seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+      seasonSaveStatus.classList.remove("hidden");
+      seasonSaveStatus.innerHTML = renderPublishSuccessHtml(res, `#season/${newSeason.year}`, `已建立 ${newSeason.year} 賽季專頁！`);
+    } catch (err) {
+      seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      seasonSaveStatus.classList.remove("hidden");
+      seasonSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      seasonPublishBtn.disabled = false;
+      seasonPublishBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵新增並發布至官網';
+    }
+  });
+
+  // =========================================================================
+  // PANEL 7 & 8: 圖片檢查器 + 15 項檢核清單
+  // =========================================================================
+  const imgFileInput = document.getElementById("image-file-input");
+  const imgResultsEl = document.getElementById("image-check-results");
+  imgFileInput.addEventListener("change", () => {
+    const files = Array.from(imgFileInput.files || []);
+    imgResultsEl.innerHTML = files.map((f) => {
+      const kb = Math.round(f.size / 1024);
+      const ok = kb <= 300;
+      return `<div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${ok ? "bg-emerald-50 border-emerald-200" : "bg-rose-50 border-rose-200"}"><div class="truncate"><div class="font-bold text-sm truncate">${escAttr(f.name)}</div><div class="text-xs ${ok ? "text-emerald-700" : "text-rose-700"}">${ok ? "符合規範 (< 300KB)" : "超過 300KB，建議由 Banner/活動工具自動壓縮"}</div></div><span class="font-mono-tech text-sm font-extrabold px-3 py-1 rounded-full ${ok ? "bg-emerald-600" : "bg-rose-600"} text-white">${kb} KB</span></div>`;
+    }).join("");
+  });
+
+  const STORAGE_KEY = "team7632_redesign_checklist_v1";
+  const GROUPS = [
+    { title: "首頁與導覽", items: ["確認對外主網址為公開根路徑（https://frc-team7632.github.io/）", "首頁第一屏包含隊徽、一句話定位、主視覺與行動按鈕", "主導覽列精簡至 6 項，手機版選單操作順暢", "首頁亮點卡片已更新至最新賽季與活動"] },
+    { title: "戰績與工程內容", items: ["歷年獎項補齊獲獎關鍵原因而非僅列獎名", "每賽季附上機器人照片、影片或 GitHub 連結", "統一中英文隊名與機型代號（7632-YYYY）"] },
+    { title: "贊助商與 CSR", items: ["贊助商 Logo 透明背景、比例一致並可外連官網", "合作企劃書連結可公開開啟（無權限阻擋）", "公庫帳號與官方信箱皆為最新且正確"] },
+    { title: "招募與社群", items: ["8 月招募期記得於「常用設定快改」開啟報名表單開關", "檢視新生與家長 FAQ 時間與費用說明", "確認 FB / IG / YouTube / GitHub 連結正常"] },
+    { title: "效能與資安", items: ["所有新上傳照片皆已壓縮至 < 300KB", "換屆交接時記得在 GitHub 撤銷舊幹部金鑰並發新金鑰"] }
+  ];
+  let savedChecks = {};
+  try { savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch (_) {}
+  const clContainer = document.getElementById("checklist-container");
+  const clText = document.getElementById("checklist-progress-text");
+  const clBar = document.getElementById("checklist-progress-bar");
+
+  function renderChecklist() {
+    let total = 0; let done = 0;
+    clContainer.innerHTML = GROUPS.map((g, gi) => `
+      <div class="tech-card p-5 space-y-2">
+        <h3 class="font-extrabold text-base text-slate-900 pb-2 border-b border-slate-100">${g.title}</h3>
+        <div class="space-y-1">${g.items.map((txt, ii) => {
+          const id = `c_${gi}_${ii}`; total++;
+          const checked = Boolean(savedChecks[id]); if (checked) done++;
+          return `<label class="flex items-start gap-3 p-2 rounded-lg hover:bg-slate-50 cursor-pointer"><input type="checkbox" data-cid="${id}" ${checked ? "checked" : ""} class="mt-1 w-4 h-4 rounded text-blue-600" /><span class="text-sm ${checked ? "line-through text-slate-400" : "text-slate-700"}">${txt}</span></label>`;
+        }).join("")}</div>
+      </div>
+    `).join("");
+    const pct = Math.round((done / total) * 100);
+    clText.textContent = `${done} / ${total} (${pct}%)`;
+    clBar.style.width = `${pct}%`;
+    clContainer.querySelectorAll("input[data-cid]").forEach((cb) => {
+      cb.addEventListener("change", () => { savedChecks[cb.dataset.cid] = cb.checked; localStorage.setItem(STORAGE_KEY, JSON.stringify(savedChecks)); renderChecklist(); });
+    });
+  }
+  document.getElementById("reset-checklist-btn").addEventListener("click", () => { savedChecks = {}; localStorage.removeItem(STORAGE_KEY); renderChecklist(); });
+
+  // =========================================================================
+  // 初始化所有編輯器 & 偵測本機／已記憶金鑰
+  // =========================================================================
+  function refreshAllEditorsFromSiteData() {
+    syncBannerTargetUI();
+    loadAboutEditor();
+    sponsorsByYearState = SITE_DATA?.sponsors?.byYear ? JSON.parse(JSON.stringify(SITE_DATA.sponsors.byYear)) : [];
+    renderSponsorsManager();
+    eventsState = SITE_DATA?.events ? JSON.parse(JSON.stringify(SITE_DATA.events)) : [];
+    renderEventsManager();
+    loadQuickSettings();
+  }
+
+  refreshAllEditorsFromSiteData();
+  renderChecklist();
+
+  // Check localhost API availability
+  fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (d && d.ok) localApiReady = true;
+    updateModeBadge();
+  }).catch(() => updateModeBadge());
+
+  // Restore saved token if present
+  const storedLoc = localStorage.getItem(TOKEN_LOCAL_KEY);
+  const storedSess = sessionStorage.getItem(TOKEN_SESSION_KEY);
+  const initialTok = storedSess || storedLoc || "";
+  if (initialTok) {
+    tokenInput.value = initialTok;
+    if (storedLoc) rememberChk.checked = true;
+    verifyAndConnectGitHub(initialTok, true);
+  }
+})();
