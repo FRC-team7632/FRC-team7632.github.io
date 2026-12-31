@@ -107,31 +107,142 @@
     });
   }
 
+  // 動態載入 PDF.js（僅在處理 .ai / .pdf 向量 Logo 時載入，不拖慢平常開啟速度）
+  let pdfJsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      s.onload = () => {
+        if (!window.pdfjsLib) { reject(new Error("PDF 引擎載入失敗")); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = () => reject(new Error("無法載入向量轉檔元件（請檢查網路連線）"));
+      document.head.appendChild(s);
+    });
+    return pdfJsPromise;
+  }
+
+  // 自動裁切透明邊緣或滿版純白畫布邊緣（解決 .ai / .pdf 把小 Logo 放在大 A4 畫布中央的問題）
+  function trimAndScaleLogoCanvas(srcCanvas, preferJpeg = false) {
+    const sw = srcCanvas.width;
+    const sh = srcCanvas.height;
+    const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+    const imgData = sctx.getImageData(0, 0, sw, sh);
+    const data = imgData.data;
+
+    // 偵測四角是否為不透明純白底（若是則連同純白外框一併裁切；若為透明底則只裁透明區）
+    const cornerPts = [[0, 0], [sw - 1, 0], [0, sh - 1], [sw - 1, sh - 1]];
+    const hasWhiteBg = cornerPts.every(([cx, cy]) => {
+      const idx = (cy * sw + cx) * 4;
+      return data[idx + 3] > 240 && data[idx] > 246 && data[idx + 1] > 246 && data[idx + 2] > 246;
+    });
+
+    let minX = sw, minY = sh, maxX = -1, maxY = -1;
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        const idx = (y * sw + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+        const isEmpty = a < 14 || (hasWhiteBg && r > 248 && g > 248 && b > 248);
+        if (!isEmpty) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    let cropX = 0, cropY = 0, cropW = sw, cropH = sh;
+    if (maxX >= minX && maxY >= minY) {
+      const pad = 8;
+      cropX = Math.max(0, minX - pad);
+      cropY = Math.max(0, minY - pad);
+      cropW = Math.min(sw - cropX, (maxX - minX + 1) + pad * 2);
+      cropH = Math.min(sh - cropY, (maxY - minY + 1) + pad * 2);
+    }
+
+    const maxW = 600;
+    const maxH = 300;
+    let outW = cropW;
+    let outH = cropH;
+    if (outW > maxW) { outH = Math.round((outH * maxW) / outW); outW = maxW; }
+    if (outH > maxH) { outW = Math.round((outW * maxH) / outH); outH = maxH; }
+    outW = Math.max(1, outW);
+    outH = Math.max(1, outH);
+
+    const outCanvas = document.createElement("canvas");
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    const octx = outCanvas.getContext("2d");
+    octx.clearRect(0, 0, outW, outH);
+    octx.drawImage(srcCanvas, cropX, cropY, cropW, cropH, 0, 0, outW, outH);
+
+    const dataUrl = preferJpeg ? outCanvas.toDataURL("image/jpeg", 0.88) : outCanvas.toDataURL("image/png");
+    const sizeKB = Math.round(((dataUrl.length * 3) / 4 / 1024) * 10) / 10;
+    const ext = preferJpeg ? "jpg" : "png";
+    return { dataUrl, sizeKB, width: outW, height: outH, ext };
+  }
+
+  async function renderAiOrPdfLogoToPng(file) {
+    const pdfjsLib = await loadPdfJs();
+    const arrayBuf = await file.arrayBuffer();
+    let pdf;
+    try {
+      pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+    } catch (_) {
+      throw new Error("此 .ai 檔案儲存時未勾選「建立 PDF 相容檔案」，無法於瀏覽器直接解析。請在 Illustrator 另存為 PNG / SVG（或重新存 .ai 並勾選 PDF 相容）後再上傳！");
+    }
+    const page = await pdf.getPage(1);
+    const baseVp = page.getViewport({ scale: 1 });
+    const maxBase = Math.max(baseVp.width, baseVp.height) || 600;
+    const scale = Math.min(4, Math.max(1.5, 1600 / maxBase));
+    const vp = page.getViewport({ scale });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({
+      canvasContext: ctx,
+      viewport: vp,
+      background: "rgba(0,0,0,0)"
+    }).promise;
+
+    return trimAndScaleLogoCanvas(canvas, false);
+  }
+
   function resizeLogoPreserveTransparency(file) {
+    const fileName = String(file?.name || "").toLowerCase();
+    const isAiOrPdf = fileName.endsWith(".ai") || fileName.endsWith(".pdf") || file.type === "application/pdf" || file.type === "application/postscript";
+    if (isAiOrPdf) {
+      return renderAiOrPdfLogoToPng(file);
+    }
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("讀取 Logo 失敗"));
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => reject(new Error("不支援的圖片格式"));
+        img.onerror = () => reject(new Error("不支援的圖片格式（支援 AI / PDF / SVG / PNG / JPG / WebP）"));
         img.onload = () => {
-          const maxW = 600;
-          const maxH = 300;
-          let w = img.naturalWidth;
-          let h = img.naturalHeight;
-          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
-          if (h > maxH) { w = Math.round((w * maxH) / h); h = maxH; }
+          const isSvg = fileName.endsWith(".svg") || file.type === "image/svg+xml";
+          const rawW = img.naturalWidth || 600;
+          const rawH = img.naturalHeight || 300;
+          const renderScale = isSvg ? Math.max(1, 1000 / Math.max(rawW, rawH)) : 1;
           const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = Math.round(rawW * renderScale);
+          canvas.height = Math.round(rawH * renderScale);
           const ctx = canvas.getContext("2d");
-          ctx.clearRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           const isJpeg = file.type === "image/jpeg";
-          const dataUrl = isJpeg ? canvas.toDataURL("image/jpeg", 0.88) : canvas.toDataURL("image/png");
-          const sizeKB = Math.round(((dataUrl.length * 3) / 4 / 1024) * 10) / 10;
-          const ext = isJpeg ? "jpg" : "png";
-          resolve({ dataUrl, sizeKB, width: w, height: h, ext });
+          resolve(trimAndScaleLogoCanvas(canvas, isJpeg));
         };
         img.src = reader.result;
       };
@@ -1282,16 +1393,31 @@
   }
 
   async function handleNewSponsorLogoFile(file) {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    const fname = String(file.name || "").toLowerCase();
+    const okType = file.type.startsWith("image/") || fname.endsWith(".ai") || fname.endsWith(".pdf") || fname.endsWith(".svg") || file.type === "application/pdf" || file.type === "application/postscript";
+    if (!okType) {
+      alert("請上傳 AI / PDF / SVG / PNG / JPG / WebP 格式的 Logo 檔案。");
+      return;
+    }
+    spLogoPlaceholder.classList.add("hidden");
+    spLogoPreviewWrap.classList.remove("hidden");
+    spLogoInfo.textContent = fname.endsWith(".ai") || fname.endsWith(".pdf")
+      ? "正在解析向量 .ai / .pdf 檔並自動去白邊轉透明 PNG..."
+      : "正在最佳化 Logo 並自動裁切留白...";
     try {
       const res = await resizeLogoPreserveTransparency(file);
       pendingNewLogo = res;
       spLogoPreviewImg.src = res.dataUrl;
-      spLogoInfo.textContent = `已準備 Logo：${res.width}×${res.height}px（${res.sizeKB} KB）`;
+      const convertedTag = (fname.endsWith(".ai") || fname.endsWith(".pdf") || fname.endsWith(".svg")) ? "（向量自動轉 PNG＋去留白）" : "";
+      spLogoInfo.textContent = `已準備 Logo：${res.width}×${res.height}px（${res.sizeKB} KB）${convertedTag}`;
       spLogoPreviewWrap.classList.remove("hidden");
       spLogoPlaceholder.classList.add("hidden");
       spClearLogoBtn.classList.remove("hidden");
-    } catch (err) { alert("Logo 處理失敗：" + err.message); }
+    } catch (err) {
+      clearNewSponsorLogo();
+      alert("Logo 處理失敗：" + err.message);
+    }
   }
 
   spLogoFile.addEventListener("change", () => { if (spLogoFile.files?.[0]) handleNewSponsorLogoFile(spLogoFile.files[0]); });
@@ -1372,14 +1498,18 @@
     const { tIdx, iIdx } = quickLogoTarget;
     const curYearObj = sponsorsByYearState[selectedSpYearIdx];
     const targetItem = curYearObj.tiers[tIdx].items[iIdx];
+    sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+    sponsorsSaveStatus.classList.remove("hidden");
+    sponsorsSaveStatus.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在為「<strong>${escAttr(targetItem.name)}</strong>」轉檔並裁切留白...`;
     try {
       const res = await resizeLogoPreserveTransparency(file);
       targetItem.logoUrl = await stageSponsorLogo(curYearObj.year, targetItem.nameEn || targetItem.name, res);
       renderSponsorsManager();
-      sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
-      sponsorsSaveStatus.classList.remove("hidden");
-      sponsorsSaveStatus.innerHTML = `<i class="fa-solid fa-image mr-1.5"></i>已為「<strong>${escAttr(targetItem.name)}</strong>」準備好 Logo（${res.sizeKB} KB）！請點上方「<strong>一鍵發布到正式官網</strong>」一次寫入。`;
-    } catch (err) { alert("上傳 Logo 失敗：" + err.message); }
+      sponsorsSaveStatus.innerHTML = `<i class="fa-solid fa-image mr-1.5"></i>已為「<strong>${escAttr(targetItem.name)}</strong>」轉好網頁透明 PNG Logo（${res.width}×${res.height}px・${res.sizeKB} KB）！請點上方「<strong>一鍵發布到正式官網</strong>」一次寫入。`;
+    } catch (err) {
+      sponsorsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      sponsorsSaveStatus.textContent = "Logo 轉檔失敗：" + err.message;
+    }
   });
 
   spYearSelect.addEventListener("change", () => { selectedSpYearIdx = Number(spYearSelect.value) || 0; renderSponsorsManager(); });

@@ -407,9 +407,9 @@
             <div><label class="block text-xs font-bold text-slate-700 mb-1">企業官網網址（選填）</label><input name="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></div>
           </div>
           <div class="space-y-2">
-            <label class="block text-xs font-bold text-slate-700">上傳贊助單位 Logo（推薦透明背景 PNG）</label>
+            <label class="block text-xs font-bold text-slate-700">上傳贊助單位 Logo（支援 AI / PDF / SVG / PNG / JPG，自動轉透明 PNG 並去白邊）</label>
             <label id="sp-logo-dropzone" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-4 text-center cursor-pointer bg-slate-50 transition">
-              <input id="sp-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <input id="sp-logo-file" type="file" accept=".ai,.pdf,.svg,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,application/postscript" class="hidden" />
               <div id="sp-logo-preview-wrap" class="hidden mb-2 flex flex-col items-center">
                 <div class="rounded-xl bg-[#16161d] border border-amber-400/40 p-3 w-full flex items-center justify-center">
                   <img id="sp-logo-preview-img" src="" alt="Logo 預覽" class="max-h-16 max-w-[220px] object-contain bg-white/95 px-3 py-1.5 rounded-lg" />
@@ -418,7 +418,8 @@
               </div>
               <div id="sp-logo-placeholder">
                 <i class="fa-solid fa-cloud-arrow-up text-xl text-blue-600 mb-1"></i>
-                <p class="text-xs font-bold text-slate-700">點擊選取或拖曳 Logo 圖檔（PNG / JPG / WebP）</p>
+                <p class="text-xs font-bold text-slate-700">點擊選取或拖曳 Logo（支援 AI / PDF / SVG / PNG / JPG）</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">廠商給的 .ai 向量檔可直接拖入，系統自動裁切留白並轉為高畫質 PNG</p>
               </div>
             </label>
             <button type="button" id="sp-clear-logo-btn" class="hidden text-xs text-rose-600 hover:underline">清除已選 Logo</button>
@@ -434,7 +435,7 @@
             <p class="text-xs text-slate-500 mt-0.5">可直接幫既有夥伴「上傳／更換 Logo」或移除；調整完點上方「一鍵發布到正式官網」。</p>
           </div>
           <div id="sp-tiers-container" class="space-y-5"></div>
-          <input id="sp-quick-logo-input" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          <input id="sp-quick-logo-input" type="file" accept=".ai,.pdf,.svg,image/png,image/jpeg,image/webp,image/svg+xml,application/pdf,application/postscript" class="hidden" />
         </div>
       </div>
     </section>
