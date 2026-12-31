@@ -60,9 +60,9 @@ window.TEAM7632_DATA = {
         "pos": "center 35%"
       },
       "join": {
-        "src": "./assets/images/hero-team-1.jpg",
+        "src": "./assets/images/banner-join.jpg",
         "alt": "加入 FRC 7632 團隊",
-        "pos": "center 24%"
+        "pos": "center 50%"
       }
     },
     heroSlides: [
