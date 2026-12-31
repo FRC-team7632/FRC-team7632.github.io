@@ -2458,8 +2458,72 @@
     if (counter) counter.textContent = `${idx + 1} / ${slides.length}`;
   }
 
+  // 智慧偵測贊助商 Logo 是否為「透明底＋白色／淺色字體（反白版）」，若是則自動移除白底墊直接浮現於黑金卡片上
+  function detectLightInkLogo(imgEl) {
+    try {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const w = 64;
+      const h = Math.max(16, Math.round((imgEl.naturalHeight / imgEl.naturalWidth) * w));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(imgEl, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      const totalPixels = w * h;
+      let transparentCount = 0;
+      let opaqueCount = 0;
+      let whiteInkCount = 0;
+      let lumSum = 0;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 32) {
+          transparentCount++;
+          continue;
+        }
+        opaqueCount++;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        lumSum += lum;
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+        if (lum > 208 && sat < 0.26) whiteInkCount++;
+      }
+
+      // 必須具備透明底（避免誤判白底 JPG），且不透明區域偏淺或白字佔比 > 28%
+      const transparentRatio = transparentCount / totalPixels;
+      if (opaqueCount === 0 || transparentRatio < 0.12) {
+        imgEl.classList.remove("sponsor-logo-light-ink");
+        return;
+      }
+      const avgLum = lumSum / opaqueCount;
+      const whiteInkRatio = whiteInkCount / opaqueCount;
+      if (avgLum > 180 || whiteInkRatio > 0.28) {
+        imgEl.classList.add("sponsor-logo-light-ink");
+      } else {
+        imgEl.classList.remove("sponsor-logo-light-ink");
+      }
+    } catch (_) {
+      // Cross-origin fallback: keep default pill
+    }
+  }
+
+  function applySmartSponsorLogoContrast() {
+    document.querySelectorAll(".sponsor-tile img").forEach((imgEl) => {
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        detectLightInkLogo(imgEl);
+      } else {
+        imgEl.addEventListener("load", () => detectLightInkLogo(imgEl), { once: true });
+      }
+    });
+  }
+
   function bindDynamicEvents(page) {
     clearHeroTimer();
+    applySmartSponsorLogoContrast();
 
     if (page === "home") {
       const prev = document.getElementById("hero-prev");

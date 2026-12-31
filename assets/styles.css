@@ -549,6 +549,15 @@ html[data-theme="championship-gold"] .sponsor-tile img {
   max-height: 76px;
   max-width: 88%;
   object-fit: contain;
+  transition: background-color 0.2s ease;
+}
+
+/* 智慧偵測為白色／淺色透明反白 Logo 時，自動移除白底墊直接呈現於黑金卡片上 */
+html[data-theme="championship-gold"] .sponsor-tile img.sponsor-logo-light-ink {
+  background-color: transparent !important;
+  padding: 0.25rem 0.4rem !important;
+  border-radius: 0 !important;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
 }
 
 html[data-theme="championship-gold"] main .text-slate-900,

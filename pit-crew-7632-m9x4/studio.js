@@ -1392,6 +1392,38 @@
     spClearLogoBtn.classList.add("hidden");
   }
 
+  function applyStudioLogoPreviewContrast(imgEl) {
+    try {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const w = 64;
+      const h = Math.max(16, Math.round((imgEl.naturalHeight / imgEl.naturalWidth) * w));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(imgEl, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      let transparentCount = 0, opaqueCount = 0, whiteInkCount = 0, lumSum = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (a < 32) { transparentCount++; continue; }
+        opaqueCount++;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        lumSum += lum;
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        if (lum > 208 && (maxC === 0 ? 0 : (maxC - minC) / maxC) < 0.26) whiteInkCount++;
+      }
+      const isLightInk = opaqueCount > 0 && (transparentCount / (w * h)) >= 0.12 && ((lumSum / opaqueCount) > 180 || (whiteInkCount / opaqueCount) > 0.28);
+      if (isLightInk) {
+        imgEl.classList.remove("bg-white/95");
+        imgEl.classList.add("bg-transparent");
+      } else {
+        imgEl.classList.remove("bg-transparent");
+        imgEl.classList.add("bg-white/95");
+      }
+    } catch (_) {}
+  }
+
   async function handleNewSponsorLogoFile(file) {
     if (!file) return;
     const fname = String(file.name || "").toLowerCase();
@@ -1408,6 +1440,7 @@
     try {
       const res = await resizeLogoPreserveTransparency(file);
       pendingNewLogo = res;
+      spLogoPreviewImg.onload = () => applyStudioLogoPreviewContrast(spLogoPreviewImg);
       spLogoPreviewImg.src = res.dataUrl;
       const convertedTag = (fname.endsWith(".ai") || fname.endsWith(".pdf") || fname.endsWith(".svg")) ? "（向量自動轉 PNG＋去留白）" : "";
       spLogoInfo.textContent = `已準備 Logo：${res.width}×${res.height}px（${res.sizeKB} KB）${convertedTag}`;
@@ -1474,6 +1507,11 @@
         </div>
       </div>
     `).join("");
+
+    spTiersContainer.querySelectorAll("img").forEach((imgEl) => {
+      if (imgEl.complete && imgEl.naturalWidth > 0) applyStudioLogoPreviewContrast(imgEl);
+      else imgEl.addEventListener("load", () => applyStudioLogoPreviewContrast(imgEl), { once: true });
+    });
 
     spTiersContainer.querySelectorAll("[data-sp-del]").forEach((btn) => {
       btn.addEventListener("click", () => {
