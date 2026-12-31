@@ -701,7 +701,9 @@
         const idxFileRes = await ghRequest(`/repos/${GH_OWNER}/${GH_REPO}/contents/index.html?ref=${GH_BRANCH}`, "GET");
         let indexHtml = base64ToUtf8(idxFileRes.content);
         const ver = Date.now().toString(36);
-        const ogUrl = `${LIVE_URL}assets/images/og-share.jpg?v=${ver}`;
+        const ogRepoPath = `assets/images/og-share-${ver}.jpg`;
+        const ogUrl = `${LIVE_URL}${ogRepoPath}`;
+        const freshShareUrl = `${LIVE_URL}?v=${ver}`;
 
         indexHtml = indexHtml.replace(
           /(<meta\s+property=["']og:image["']\s+content=["'])([^"']+)(["'][^>]*>)/i,
@@ -715,22 +717,32 @@
           throw new Error("在 index.html 中找不到 og:image 標籤，已中止寫入");
         }
 
-        const res = await publishAtomicCommitToGitHub(`Update LINE/FB og:image share thumbnail (v=${ver})`, [
-          { path: "assets/images/og-share.jpg", base64: dataUrlToBase64(cropped.dataUrl) },
+        const res = await publishAtomicCommitToGitHub(`Update LINE/FB og:image share thumbnail (${ver})`, [
+          { path: ogRepoPath, base64: dataUrlToBase64(cropped.dataUrl) },
           { path: "index.html", base64: utf8ToBase64(indexHtml) }
         ]);
-        currentOgImageSrc = "./assets/images/og-share.jpg";
+        currentOgImageSrc = `./${ogRepoPath}`;
         compressedDataUrl = "";
         rawBannerSourceFile = null;
         bannerFileInput.value = "";
         downloadBtn.disabled = true;
         compressInfo.classList.add("hidden");
-        bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 space-y-1.5";
+        bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200 space-y-2";
         bannerSaveStatus.classList.remove("hidden");
         bannerSaveStatus.innerHTML = `
-          <div><i class="fa-solid fa-circle-check mr-1.5"></i><strong>LINE / FB 分享縮圖已發布成功！</strong>（Commit <code>${res.sha}</code>，已自動裁切為 1200×630・${cropped.sizeKB} KB）</div>
-          <div>請等 <strong>1 分鐘</strong>讓 GitHub Pages 更新後，點此前往 <a href="https://poker.line.naver.jp/" target="_blank" rel="noopener noreferrer" class="underline font-extrabold text-emerald-900">LINE Page Poker 清快取工具 ↗</a> 貼上 <code>${LIVE_URL}</code> 按 Submit，LINE 就會立刻換成新縮圖！</div>
+          <div><i class="fa-solid fa-circle-check mr-1.5"></i><strong>LINE / FB 分享縮圖已發布成功！</strong>（Commit <code>${res.sha}</code>，已裁切為 1200×630・${cropped.sizeKB} KB）</div>
+          <div>等約 <strong>1 分鐘</strong>讓 GitHub Pages 更新後，複製下方「防快取分享網址」貼到 LINE 就會立刻顯示新縮圖：</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <code class="px-2 py-1 rounded bg-white border border-emerald-300 text-emerald-900 select-all">${freshShareUrl}</code>
+            <button type="button" id="copy-og-share-url-btn" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+              <i class="fa-regular fa-copy mr-1"></i>複製分享網址
+            </button>
+          </div>
         `;
+        document.getElementById("copy-og-share-url-btn")?.addEventListener("click", (ev) => {
+          navigator.clipboard.writeText(freshShareUrl);
+          ev.currentTarget.innerHTML = '<i class="fa-solid fa-check mr-1"></i>已複製！可直接貼到 LINE';
+        });
       } else if (ghConnected) {
         const extraFiles = hasNewImage ? [{ path: repoImgPath, base64: dataUrlToBase64(compressedDataUrl) }] : [];
         const commitMsg = hasNewImage
