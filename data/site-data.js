@@ -71,7 +71,7 @@ window.TEAM7632_DATA = {
         captionEn: "Team 7632 at Space Center Houston with our Formosan Blue Magpie team banner during the FIRST Championship."
       },
       {
-        src: "./assets/images/hero-team-1.jpg",
+        src: "./assets/images/banner-home-slide-3.jpg",
         fallback: "https://drive.google.com/thumbnail?id=1E5GcpOQYbCozJleZAKIxeJl703AJvTwy&sz=w1400",
         alt: "FRC 7632 團隊合照",
         badge: "AN KANG ROBOTICS MAKER · EST. 2018",
