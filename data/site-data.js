@@ -45,9 +45,9 @@ window.TEAM7632_DATA = {
         "pos": "center 29%"
       },
       "seasons": {
-        "src": "./assets/images/robot-match-2026.jpg",
+        "src": "./assets/images/banner-seasons.jpg",
         "alt": "FRC 7632 機器人賽場實戰",
-        "pos": "center 45%"
+        "pos": "center 26%"
       },
       "outreach": {
         "src": "./assets/images/banner-outreach.jpg",
