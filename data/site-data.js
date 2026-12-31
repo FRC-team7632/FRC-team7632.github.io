@@ -448,404 +448,495 @@ window.TEAM7632_DATA = {
   // =========================================================================
   seasons: [
     {
-      year: "2026",
-      gameName: "REBUILT™",
-      robotName: "7632-2026",
-      tagline: "土耳其 Bosphorus 區賽冠軍 × 休士頓 Daly 分區前 8 強與團隊永續獎 × 雙北季後賽冠軍與 IMPACT 獎",
-      status: "最新賽季",
-      heroImage: "./assets/images/robot-match-2026.jpg",
-      heroImageFallback: "https://drive.google.com/thumbnail?id=1NNE09QPbDKYd4j5F3_pdf4fN9B40GDHp&sz=w1400",
-      galleryImage: "./assets/images/hero-team-3.jpg",
-      galleryCaption: "2026 土耳其 Bosphorus 區域賽奪冠舉機合影（Alliance: 7632 / 11166 / 8725）",
-      gameOverview: "2026 REBUILT™ 考驗機器人於高動態場地中進行精準視覺對準、高速連續循環取放得分，以及聯盟協同完成終局任務的綜合系統穩定度。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2026",
-      techBinderUrl: "",
-      summary: "2026 賽季（民國 115 年）是 Team 7632 全面開花的一年：從 1 月 FTC 臺灣區賽最佳策略關係獎首席起步，3 月遠征土耳其雙站奪冠摘亞並包辦自動控制獎與品質獎，4 月於美國休士頓世錦賽 Daly 分區打進前 8 強聯盟並獲頒團隊永續獎，8 月更於雙北季後賽橫掃聯盟冠軍與 IMPACT 獎。",
-      numberedSpecs: [
-        { no: "01", title: "底盤配置", detail: "SDS MK5N 向量輪底盤（Swerve Drive）" },
-        { no: "02", title: "邊緣 AI 視覺", detail: "NVIDIA Jetson Orin Nano + AprilTag 姿態估測" },
-        { no: "03", title: "電控與通訊", detail: "NI roboRIO 2.0 + REV PDH + 全 CAN Bus + 6GHz 無線電" },
-        { no: "04", title: "CAD / CAM", detail: "Solid Edge / NX CAM / Onshape 設計與 CNC 鋁件加工" },
-        { no: "05", title: "控制軟體", detail: "Java WPILib Command-Based + PathPlanner 閉迴路自動控制" }
+      "year": "2026",
+      "gameName": "REBUILT™",
+      "robotName": "7632-2026",
+      "tagline": "土耳其 Bosphorus 區賽冠軍 × 休士頓 Daly 分區前 8 強與團隊永續獎 × 雙北季後賽冠軍與 IMPACT 獎",
+      "status": "最新賽季",
+      "heroImage": "./assets/images/robot-match-2026.jpg",
+      "heroImageFallback": "https://drive.google.com/thumbnail?id=1NNE09QPbDKYd4j5F3_pdf4fN9B40GDHp&sz=w1400",
+      "galleryImage": "./assets/images/hero-team-3.jpg",
+      "galleryCaption": "2026 土耳其 Bosphorus 區域賽奪冠舉機合影（Alliance: 7632 / 11166 / 8725）",
+      "gameOverview": "2026 REBUILT™ 考驗機器人於高動態場地中進行精準視覺對準、高速連續循環取放得分，以及聯盟協同完成終局任務的綜合系統穩定度。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2026",
+      "techBinderUrl": "",
+      "summary": "2026 賽季（民國 115 年）是 Team 7632 全面開花的一年：從 1 月 FTC 臺灣區賽最佳策略關係獎首席起步，3 月遠征土耳其雙站奪冠摘亞並包辦自動控制獎與品質獎，4 月於美國休士頓世錦賽 Daly 分區打進前 8 強聯盟並獲頒團隊永續獎，8 月更於雙北季後賽橫掃聯盟冠軍與 IMPACT 獎。",
+      "numberedSpecs": [
+        {
+          "no": "01",
+          "title": "底盤配置",
+          "detail": "SDS MK5N 向量輪底盤（Swerve Drive）"
+        },
+        {
+          "no": "02",
+          "title": "邊緣 AI 視覺",
+          "detail": "NVIDIA Jetson Orin Nano + AprilTag 姿態估測"
+        },
+        {
+          "no": "03",
+          "title": "電控與通訊",
+          "detail": "NI roboRIO 2.0 + REV PDH + 全 CAN Bus + 6GHz 無線電"
+        },
+        {
+          "no": "04",
+          "title": "CAD / CAM",
+          "detail": "Solid Edge / NX CAM / Onshape 設計與 CNC 鋁件加工"
+        },
+        {
+          "no": "05",
+          "title": "控制軟體",
+          "detail": "Java WPILib Command-Based + PathPlanner 閉迴路自動控制"
+        }
       ],
-      specs: {
-        mechanical: [
+      "specs": {
+        "mechanical": [
           "底盤重心與結構剛性經多輪撞擊測試最佳化，兼顧全向高速位移與場上推擠對抗",
           "結合 CNC 鋁件加工、雷射切割與 3D 列印複合製程，達成零件高精度公差與輕量化",
           "模組化快修結構與透明防護側板整合企業贊助識別，支援淘汰賽場間高效率檢修"
         ],
-        electrical: [
+        "electrical": [
           "採用工業級防呆線束規劃與 CAN Bus 分區走線，勇奪土耳其 Yeditepe 區賽 Quality Award",
           "針對高密度國際賽場導入 6GHz 通訊與抗干擾配置，確保長賽程訊號零斷線",
           "建立電池編號循環與壓降檢測機制，維持連日高強度淘汰賽的穩定動力輸出"
         ],
-        programming: [
+        "programming": [
           "融合 Swerve Odometry、PIDF 閉迴路與卡爾曼濾波器，大幅提升高速移動中的定位精度",
           "由 Orin Nano 即時辨識 AprilTag 實現自動對準，顯著降低操駕手在高壓賽事下的誤差",
           "規劃多路徑自動得分策略，於土耳其 Bosphorus 區賽勇奪 Autonomous Award 自動控制獎"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2026.08 FRC 雙北季後賽（115.08）",
-          ranking: "聯盟冠軍（Alliance Winner）",
-          awards: [
-            { name: "聯盟冠軍 + FIRST Impact Award", reason: "展現全季成熟機型穩定度與跨校領航、社區科普推廣的深遠影響力，包辦賽場競技與最高團隊榮譽。" }
+          "event": "2026.08 FRC 雙北季後賽（115.08）",
+          "ranking": "聯盟冠軍（Alliance Winner）",
+          "awards": [
+            {
+              "name": "聯盟冠軍 + FIRST Impact Award",
+              "reason": "展現全季成熟機型穩定度與跨校領航、社區科普推廣的深遠影響力，包辦賽場競技與最高團隊榮譽。"
+            }
           ]
         },
         {
-          event: "2026.04 FRC 休士頓世界冠軍賽（Daly Division）",
-          ranking: "Daly 分區前 8 強聯盟",
-          awards: [
-            { name: "Team Sustainability Award 團隊永續獎", reason: "以完整的財務規劃、跨屆傳承制度、FlyingV 群眾募資透明度及長期企業產學夥伴關係，獲世界賽評審團肯定。" }
+          "event": "2026.04 FRC 休士頓世界冠軍賽（Daly Division）",
+          "ranking": "Daly 分區前 8 強聯盟",
+          "awards": [
+            {
+              "name": "Team Sustainability Award 團隊永續獎",
+              "reason": "以完整的財務規劃、跨屆傳承制度、FlyingV 群眾募資透明度及長期企業產學夥伴關係，獲世界賽評審團肯定。"
+            }
           ]
         },
         {
-          event: "2026.03 FRC 土耳其 Bosphorus 區賽",
-          ranking: "Regional Winners 聯盟冠軍",
-          awards: [
-            { name: "聯盟冠軍 + Autonomous Award 自動控制獎", reason: "憑藉高精準 AprilTag 視覺定位與多路徑自動程式，在淘汰賽展現極高循環得分率並奪下冠軍。" }
+          "event": "2026.03 FRC 土耳其 Bosphorus 區賽",
+          "ranking": "Regional Winners 聯盟冠軍",
+          "awards": [
+            {
+              "name": "聯盟冠軍 + Autonomous Award 自動控制獎",
+              "reason": "憑藉高精準 AprilTag 視覺定位與多路徑自動程式，在淘汰賽展現極高循環得分率並奪下冠軍。"
+            }
           ]
         },
         {
-          event: "2026.03 FRC 土耳其 Yeditepe 區賽",
-          ranking: "Regional Finalists 聯盟亞軍",
-          awards: [
-            { name: "聯盟亞軍 + Quality Award 品質獎", reason: "全機加工公差一致、電控收線工整且具備賽場耐撞可靠性，獲評審頒發品質大獎。" }
+          "event": "2026.03 FRC 土耳其 Yeditepe 區賽",
+          "ranking": "Regional Finalists 聯盟亞軍",
+          "awards": [
+            {
+              "name": "聯盟亞軍 + Quality Award 品質獎",
+              "reason": "全機加工公差一致、電控收線工整且具備賽場耐撞可靠性，獲評審頒發品質大獎。"
+            }
           ]
         },
         {
-          event: "2026.01 FTC 臺灣區賽（115.01）",
-          ranking: "Connect Award 1st Place",
-          awards: [
-            { name: "FTC 最佳策略關係獎首席", reason: "展現深厚的產官學社群連結、科技推廣影響力與高一生力軍實戰銜接成果。" }
+          "event": "2026.01 FTC 臺灣區賽（115.01）",
+          "ranking": "Connect Award 1st Place",
+          "awards": [
+            {
+              "name": "FTC 最佳策略關係獎首席",
+              "reason": "展現深厚的產官學社群連結、科技推廣影響力與高一生力軍實戰銜接成果。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "https://www.youtube.com/embed/-1uBUSaEQXE?rel=0",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632",
-        cadUrl: "",
-        notebookSummary: "完整記錄 SDS MK5N 向量輪底盤調校、Orin Nano + AprilTag 視覺濾波實驗、6 週高強度造機歷程與休士頓世錦賽永續簡報。"
+      "media": {
+        "youtubeEmbedUrl": "https://www.youtube.com/embed/-1uBUSaEQXE?rel=0",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632",
+        "cadUrl": "",
+        "notebookSummary": "完整記錄 SDS MK5N 向量輪底盤調校、Orin Nano + AprilTag 視覺濾波實驗、6 週高強度造機歷程與休士頓世錦賽永續簡報。"
       }
     },
     {
-      year: "2025",
-      gameName: "REEFSCAPE℠",
-      robotName: "7632-2025",
-      tagline: "FRC 臺灣區賽工程啟發獎 × 夏威夷創新控制獎 × 休士頓 Hopper 分區聯盟第三名",
-      status: "歷史突破",
-      heroImage: "./assets/images/hero-team-2.jpg",
-      heroImageFallback: "https://drive.google.com/thumbnail?id=1aNFZWSJcFgTatNRPf1FBZINyXQCFfWii&sz=w1400",
-      galleryImage: "./assets/images/hero-team-1.jpg",
-      galleryCaption: "2025 遠征休士頓世界冠軍賽，寫下臺灣隊伍多項歷史紀錄",
-      gameOverview: "2025 REEFSCAPE℠ 以海洋生態為主題，要求機器人精準將計分物件放置於多層 Reef 結構並完成終局懸掛，極度考驗升降精度與自動化對位。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2025",
-      techBinderUrl: "",
-      summary: "2025 賽季（民國 114 年）寫下臺灣 FRC 參賽史多項里程碑：於臺灣區域賽榮獲工程啟發獎、夏威夷區域賽獲創新控制獎；在美國休士頓世界冠軍賽成為唯一挺進聯盟賽的臺灣隊伍，並首度於分區聯盟賽擔任隊長，勇奪 Hopper 分區聯盟第三名。",
-      numberedSpecs: [
-        { no: "01", title: "底盤系統", detail: "高剛性四輪 Swerve 全向底盤搭配低重心機構配置" },
-        { no: "02", title: "多層得分機構", detail: "多段高精度升降系統結合快速取放爪具" },
-        { no: "03", title: "自動對位系統", detail: "視覺輔助一鍵自動對準＋狀態機整合控制" },
-        { no: "04", title: "賽事里程碑", detail: "臺灣首度於休士頓世錦賽分區聯盟擔任隊長並摘季軍" }
+      "year": "2025",
+      "gameName": "REEFSCAPE℠",
+      "robotName": "7632-2025",
+      "tagline": "FRC 臺灣區賽工程啟發獎 × 夏威夷創新控制獎 × 休士頓 Hopper 分區聯盟第三名",
+      "status": "歷史突破",
+      "heroImage": "./assets/images/season-2025.jpg",
+      "heroImageFallback": "https://drive.google.com/thumbnail?id=1aNFZWSJcFgTatNRPf1FBZINyXQCFfWii&sz=w1400",
+      "galleryImage": "./assets/images/hero-team-1.jpg",
+      "galleryCaption": "2025 遠征休士頓世界冠軍賽，寫下臺灣隊伍多項歷史紀錄",
+      "gameOverview": "2025 REEFSCAPE℠ 以海洋生態為主題，要求機器人精準將計分物件放置於多層 Reef 結構並完成終局懸掛，極度考驗升降精度與自動化對位。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2025",
+      "techBinderUrl": "",
+      "summary": "2025 賽季（民國 114 年）寫下臺灣 FRC 參賽史多項里程碑：於臺灣區域賽榮獲工程啟發獎、夏威夷區域賽獲創新控制獎；在美國休士頓世界冠軍賽成為唯一挺進聯盟賽的臺灣隊伍，並首度於分區聯盟賽擔任隊長，勇奪 Hopper 分區聯盟第三名。",
+      "numberedSpecs": [
+        {
+          "no": "01",
+          "title": "底盤系統",
+          "detail": "高剛性四輪 Swerve 全向底盤搭配低重心機構配置"
+        },
+        {
+          "no": "02",
+          "title": "多層得分機構",
+          "detail": "多段高精度升降系統結合快速取放爪具"
+        },
+        {
+          "no": "03",
+          "title": "自動對位系統",
+          "detail": "視覺輔助一鍵自動對準＋狀態機整合控制"
+        },
+        {
+          "no": "04",
+          "title": "賽事里程碑",
+          "detail": "臺灣首度於休士頓世錦賽分區聯盟擔任隊長並摘季軍"
+        }
       ],
-      specs: {
-        mechanical: [
+      "specs": {
+        "mechanical": [
           "多段高精度升降機構結合穩定取放爪具，適應多層 Reef 得分需求",
           "高剛性四輪 Swerve 底盤與低重心配置，強化高速對抗穩定度",
           "全機由學生完成 3D CAD、CNC 加工與 6 週原型迭代驗證"
         ],
-        electrical: [
+        "electrical": [
           "精簡化電控盒模組佈局搭配 REV PDH 與多組位置感測回饋",
           "Driver + Operator 雙人協同操駕介面最佳化，縮短得分週期",
           "完善電池編號循環管理，支撐高強度世界賽淘汰賽程"
         ],
-        programming: [
+        "programming": [
           "自主研發一鍵啟動自動定位系統，結合視覺辨識自動對準得分點",
           "以 PIDF 與狀態機無縫串接升降、對準與釋放動作，勇奪夏威夷創新控制獎",
           "賽前累積大量實機日誌回放與模擬測試，確保自動階段高命中率"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2025.08 FRC 雙北季後賽（114.08）",
-          ranking: "聯盟冠軍（Alliance Winner）",
-          awards: [
-            { name: "聯盟冠軍 + Judges' Award 評審獎", reason: "展現優異賽場表現與學弟妹交接練兵成果，雙料獲獎。" }
+          "event": "2025.08 FRC 雙北季後賽（114.08）",
+          "ranking": "聯盟冠軍（Alliance Winner）",
+          "awards": [
+            {
+              "name": "聯盟冠軍 + Judges' Award 評審獎",
+              "reason": "展現優異賽場表現與學弟妹交接練兵成果，雙料獲獎。"
+            }
           ]
         },
         {
-          event: "2025.04 FRC 休士頓世界冠軍賽（Hopper Division）",
-          ranking: "Hopper 分區聯盟第三名（分區聯盟隊長）",
-          awards: [
-            { name: "臺灣隊伍休士頓歷史性突破", reason: "2025 冠軍賽唯一挺進聯盟賽的臺灣隊伍，臺灣首次於冠軍賽分區聯盟賽擔任隊長，並奪得 Hopper 分區聯盟第三名。" }
+          "event": "2025.04 FRC 休士頓世界冠軍賽（Hopper Division）",
+          "ranking": "Hopper 分區聯盟第三名（分區聯盟隊長）",
+          "awards": [
+            {
+              "name": "臺灣隊伍休士頓歷史性突破",
+              "reason": "2025 冠軍賽唯一挺進聯盟賽的臺灣隊伍，臺灣首次於冠軍賽分區聯盟賽擔任隊長，並奪得 Hopper 分區聯盟第三名。"
+            }
           ]
         },
         {
-          event: "2025.03 FRC 夏威夷區域賽 & 臺灣區域賽",
-          ranking: "雙區域賽斬獲技術與團隊大獎",
-          awards: [
-            { name: "Engineering Inspiration Award 工程啟發獎（臺灣區賽）", reason: "長期深耕校園與社區 STEM 推廣，啟發無數青少年投入機器人工程。" },
-            { name: "Innovation in Control Award 創新控制獎（夏威夷區賽）", reason: "以高度整合的視覺自動定位與閉迴路控制顯著提升得分穩定性。" }
+          "event": "2025.03 FRC 夏威夷區域賽 & 臺灣區域賽",
+          "ranking": "雙區域賽斬獲技術與團隊大獎",
+          "awards": [
+            {
+              "name": "Engineering Inspiration Award 工程啟發獎（臺灣區賽）",
+              "reason": "長期深耕校園與社區 STEM 推廣，啟發無數青少年投入機器人工程。"
+            },
+            {
+              "name": "Innovation in Control Award 創新控制獎（夏威夷區賽）",
+              "reason": "以高度整合的視覺自動定位與閉迴路控制顯著提升得分穩定性。"
+            }
           ]
         },
         {
-          event: "2025.01 FTC 臺灣區賽（114.01）",
-          ranking: "Inspire Award 2nd Place",
-          awards: [
-            { name: "FTC 創意啟發次席", reason: "憑藉完整的工程筆記脈絡、穩健機體設計與熱忱的推廣精神獲得高階綜合獎項肯定。" }
+          "event": "2025.01 FTC 臺灣區賽（114.01）",
+          "ranking": "Inspire Award 2nd Place",
+          "awards": [
+            {
+              "name": "FTC 創意啟發次席",
+              "reason": "憑藉完整的工程筆記脈絡、穩健機體設計與熱忱的推廣精神獲得高階綜合獎項肯定。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632",
-        cadUrl: "",
-        notebookSummary: "詳實記錄自動定位演算法調參、雙區域賽備戰與休士頓世界賽聯盟戰術策略。"
+      "media": {
+        "youtubeEmbedUrl": "",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632",
+        "cadUrl": "",
+        "notebookSummary": "詳實記錄自動定位演算法調參、雙區域賽備戰與休士頓世界賽聯盟戰術策略。"
       }
     },
     {
-      year: "2024",
-      gameName: "CRESCENDO℠",
-      robotName: "7632-2024",
-      tagline: "土耳其區域賽聯盟亞軍與品質獎 × FTC 臺灣區賽聯盟冠軍副隊長獎",
-      status: "經典賽季",
-      heroImage: "",
-      gameOverview: "2024 CRESCENDO℠ 以音樂節奏為主題，考驗機器人快速從地面吸取 Note、精準遠近射擊得分並於終局吊掛 Stage 的極速循環能力。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2024",
-      techBinderUrl: "",
-      summary: "2024 賽季（民國 113 年）團隊在 FRC 與 FTC 雙線齊發：1 月於 FTC 臺灣區賽奪下聯盟冠軍副隊長獎，3 月遠征土耳其 FRC 區域賽以高效率射擊與優異工藝品質奪下聯盟亞軍與品質獎。",
-      specs: {
-        mechanical: [
+      "year": "2024",
+      "gameName": "CRESCENDO℠",
+      "robotName": "7632-2024",
+      "tagline": "土耳其區域賽聯盟亞軍與品質獎 × FTC 臺灣區賽聯盟冠軍副隊長獎",
+      "status": "經典賽季",
+      "heroImage": "./assets/images/season-2024.jpg",
+      "gameOverview": "2024 CRESCENDO℠ 以音樂節奏為主題，考驗機器人快速從地面吸取 Note、精準遠近射擊得分並於終局吊掛 Stage 的極速循環能力。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2024",
+      "techBinderUrl": "",
+      "summary": "2024 賽季（民國 113 年）團隊在 FRC 與 FTC 雙線齊發：1 月於 FTC 臺灣區賽奪下聯盟冠軍副隊長獎，3 月遠征土耳其 FRC 區域賽以高效率射擊與優異工藝品質奪下聯盟亞軍與品質獎。",
+      "specs": {
+        "mechanical": [
           "高速地面吸球機構搭配低摩擦導槽與可調角度雙飛輪射擊模組",
           "強化車體結構與標準化加工品質，贏得區域賽 Quality Award",
           "模組化空運快拆設計，大幅縮短海外組裝與檢修時間"
         ],
-        electrical: [
+        "electrical": [
           "高電流飛輪馬達獨立保護迴路與感測器防誤吸偵測",
           "整潔化 CAN Bus 與配電盤線束管理，展現工業級電控品質",
           "強化電池壓降監控與長途運輸備品防潮防護"
         ],
-        programming: [
+        "programming": [
           "基於距離查表自動調整射擊轉速與仰角，提升得分命中率",
           "導入 PathPlanner 多球自動階段路徑規劃",
           "強化 Driver Station 即時狀態回饋，提升雙人操駕流暢度"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2024.03 FRC 土耳其區域賽（113.03）",
-          ranking: "Regional Finalists 聯盟亞軍",
-          awards: [
-            { name: "聯盟亞軍 + Quality Award 品質獎", reason: "以高度穩定的賽場循環與高工藝完成度，於跨國賽場勇奪亞軍與品質大獎。" }
+          "event": "2024.03 FRC 土耳其區域賽（113.03）",
+          "ranking": "Regional Finalists 聯盟亞軍",
+          "awards": [
+            {
+              "name": "聯盟亞軍 + Quality Award 品質獎",
+              "reason": "以高度穩定的賽場循環與高工藝完成度，於跨國賽場勇奪亞軍與品質大獎。"
+            }
           ]
         },
         {
-          event: "2024.01 FTC 臺灣區賽（113.01）",
-          ranking: "Winning Alliance 聯盟冠軍",
-          awards: [
-            { name: "聯盟冠軍副隊長獎（Winning Alliance 1st Team Selected）", reason: "在 FTC 賽制中展現絕佳聯盟協同戰力，協助聯盟奪冠。" }
+          "event": "2024.01 FTC 臺灣區賽（113.01）",
+          "ranking": "Winning Alliance 聯盟冠軍",
+          "awards": [
+            {
+              "name": "聯盟冠軍副隊長獎（Winning Alliance 1st Team Selected）",
+              "reason": "在 FTC 賽制中展現絕佳聯盟協同戰力，協助聯盟奪冠。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632",
-        cadUrl: "",
-        notebookSummary: "包含飛輪射擊落點實驗數據、品質檢核表與海外賽後勤手冊。"
+      "media": {
+        "youtubeEmbedUrl": "",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632",
+        "cadUrl": "",
+        "notebookSummary": "包含飛輪射擊落點實驗數據、品質檢核表與海外賽後勤手冊。"
       }
     },
     {
-      year: "2023",
-      gameName: "CHARGED UP℠",
-      robotName: "7632-2023",
-      tagline: "夏威夷區域賽入選 8 強聯盟 × 四校聯合新手培訓 × 6 支國際友隊技術交流",
-      status: "歷屆賽季",
-      heroImage: "",
-      gameOverview: "2023 CHARGED UP℠ 考驗雙類型計分物件（Cube / Cone）精準夾取與終局斜坡充電站自動平衡穩定度。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2023",
-      summary: "2023 賽季（民國 112 年）團隊遠征夏威夷區域賽成功入選 8 強聯盟，並與五支國外 FRC 及 FTC 隊伍進行跨國線上技術切磋，同時於國內籌辦四校聯合新手培訓營，全面升級國際競爭力。",
-      specs: {
-        mechanical: [
+      "year": "2023",
+      "gameName": "CHARGED UP℠",
+      "robotName": "7632-2023",
+      "tagline": "夏威夷區域賽入選 8 強聯盟 × 四校聯合新手培訓 × 6 支國際友隊技術交流",
+      "status": "歷屆賽季",
+      "heroImage": "./assets/images/season-2023.jpg",
+      "gameOverview": "2023 CHARGED UP℠ 考驗雙類型計分物件（Cube / Cone）精準夾取與終局斜坡充電站自動平衡穩定度。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2023",
+      "summary": "2023 賽季（民國 112 年）團隊遠征夏威夷區域賽成功入選 8 強聯盟，並與五支國外 FRC 及 FTC 隊伍進行跨國線上技術切磋，同時於國內籌辦四校聯合新手培訓營，全面升級國際競爭力。",
+      "specs": {
+        "mechanical": [
           "雙物體（Cube / Cone）夾取手臂機構與低重心穩定底盤",
           "針對充電站斜坡爬升最佳化底盤配重與防滑設計",
           "建立校內標準備料與海外工具箱規範"
         ],
-        electrical: [
+        "electrical": [
           "整合 IMU 陀螺儀傾角感測供充電站自動平衡回饋",
           "導入賽前通電安全檢查表，提升系統出勤率",
           "落實電池健康度追蹤管理"
         ],
-        programming: [
+        "programming": [
           "開發斜坡自動平衡 PID 控制演算法",
           "深化 Git / GitHub 版本控管與團隊協作流程",
           "建立賽事數據情蒐與聯盟選隊策略框架"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2023.03 FRC 夏威夷區域賽（112.03）",
-          ranking: "入選 8 強聯盟",
-          awards: [
-            { name: "夏威夷區域賽入選 8 強聯盟", reason: "於高強度海外區域賽穩定完賽並晉級淘汰賽 8 強聯盟，奠定 2024–2026 奪冠基礎。" }
+          "event": "2023.03 FRC 夏威夷區域賽（112.03）",
+          "ranking": "入選 8 強聯盟",
+          "awards": [
+            {
+              "name": "夏威夷區域賽入選 8 強聯盟",
+              "reason": "於高強度海外區域賽穩定完賽並晉級淘汰賽 8 強聯盟，奠定 2024–2026 奪冠基礎。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632",
-        cadUrl: "",
-        notebookSummary: "記錄自動平衡 PID 調參數據與國際交流技術筆記。"
+      "media": {
+        "youtubeEmbedUrl": "",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632",
+        "cadUrl": "",
+        "notebookSummary": "記錄自動平衡 PID 調參數據與國際交流技術筆記。"
       }
     },
     {
-      year: "2022",
-      gameName: "RAPID REACT℠",
-      robotName: "7632-2022",
-      tagline: "FRC 臺灣區域賽聯盟亞軍與評審獎 × 疫後實體賽強勢回歸",
-      status: "歷屆賽季",
-      heroImage: "",
-      gameOverview: "2022 RAPID REACT℠ 要求機器人快速吸取 Cargo 射入高低籃框，並於終局挑戰多層橫桿攀爬。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2022",
-      summary: "2022 賽季（民國 111 年）於首屆 FRC 臺灣區域賽奪下聯盟亞軍與評審獎，展現疫情期間於 2020 臺中 5G 區域賽奪冠與 2021 南科模擬賽奪冠所累積的深厚研發底蘊。",
-      specs: {
-        mechanical: [
+      "year": "2022",
+      "gameName": "RAPID REACT℠",
+      "robotName": "7632-2022",
+      "tagline": "FRC 臺灣區域賽聯盟亞軍與評審獎 × 疫後實體賽強勢回歸",
+      "status": "歷屆賽季",
+      "heroImage": "./assets/images/season-2022.jpg",
+      "gameOverview": "2022 RAPID REACT℠ 要求機器人快速吸取 Cargo 射入高低籃框，並於終局挑戰多層橫桿攀爬。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2022",
+      "summary": "2022 賽季（民國 111 年）於首屆 FRC 臺灣區域賽奪下聯盟亞軍與評審獎，展現疫情期間於 2020 臺中 5G 區域賽奪冠與 2021 南科模擬賽奪冠所累積的深厚研發底蘊。",
+      "specs": {
+        "mechanical": [
           "高效率 Cargo 吸球輸送與射擊機構設計",
           "多段式橫桿攀爬機構，提升終局得分爆發力",
           "同步輔導石碇高中等新創隊伍建立機構加工基礎"
         ],
-        electrical: [
+        "electrical": [
           "標準化線束編號與馬達電流過載保護",
           "整合視覺目標追蹤感測與穩定供電配置",
           "完善賽前檢核表制度"
         ],
-        programming: [
+        "programming": [
           "開發並開源團隊共用程式庫 FRCLibakrm_Lib",
           "實作多段自動射擊與底盤控制演算法",
           "落實 Git 版本控制與跨屆程式交接"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2022.03 FRC 臺灣區域賽（111.03）",
-          ranking: "Regional Finalists 聯盟亞軍",
-          awards: [
-            { name: "聯盟亞軍 + Judges' Award 評審獎", reason: "展現優異賽場表現與深耕臺灣 FRC 社群的領航精神，獲評審團一致肯定。" }
+          "event": "2022.03 FRC 臺灣區域賽（111.03）",
+          "ranking": "Regional Finalists 聯盟亞軍",
+          "awards": [
+            {
+              "name": "聯盟亞軍 + Judges' Award 評審獎",
+              "reason": "展現優異賽場表現與深耕臺灣 FRC 社群的領航精神，獲評審團一致肯定。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632/FRCLibakrm_Lib",
-        cadUrl: "",
-        notebookSummary: "收錄 FRCLibakrm_Lib 開源架構與臺灣區域賽實戰紀錄。"
+      "media": {
+        "youtubeEmbedUrl": "",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632/FRCLibakrm_Lib",
+        "cadUrl": "",
+        "notebookSummary": "收錄 FRCLibakrm_Lib 開源架構與臺灣區域賽實戰紀錄。"
       }
     },
     {
-      year: "2020-2021",
-      gameName: "INFINITE RECHARGE℠",
-      robotName: "7632-2020/21",
-      tagline: "臺中 5G 數位區域賽聯盟冠軍與工業設計獎 × 南科臺灣模擬賽聯盟冠軍",
-      status: "疫期連霸",
-      heroImage: "",
-      gameOverview: "2020–2021 INFINITE RECHARGE℠ 因全球疫情延續雙年度同一賽題，考驗精準收集並遠距發射 Power Cell、控制轉盤與終局平衡吊掛能力。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2020",
-      summary: "2020–2021 年（民國 109–110 年）疫情期間海外賽事停辦，Team 7632 持續深耕技術研發與新北領航扎根計畫，接連於臺中 5G 數位區域賽勇奪聯盟冠軍與工業設計獎，並於南科臺灣 FRC 模擬賽蟬聯聯盟冠軍。",
-      specs: {
-        mechanical: [
+      "year": "2020-2021",
+      "gameName": "INFINITE RECHARGE℠",
+      "robotName": "7632-2020/21",
+      "tagline": "臺中 5G 數位區域賽聯盟冠軍與工業設計獎 × 南科臺灣模擬賽聯盟冠軍",
+      "status": "疫期連霸",
+      "heroImage": "",
+      "gameOverview": "2020–2021 INFINITE RECHARGE℠ 因全球疫情延續雙年度同一賽題，考驗精準收集並遠距發射 Power Cell、控制轉盤與終局平衡吊掛能力。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2020",
+      "summary": "2020–2021 年（民國 109–110 年）疫情期間海外賽事停辦，Team 7632 持續深耕技術研發與新北領航扎根計畫，接連於臺中 5G 數位區域賽勇奪聯盟冠軍與工業設計獎，並於南科臺灣 FRC 模擬賽蟬聯聯盟冠軍。",
+      "specs": {
+        "mechanical": [
           "整合高效率球體吸入、儲球輸送槽與高速飛輪發射機構，榮獲工業設計獎肯定",
           "強化結構輕量化與模組化維修佈局，因應國內多場實戰驗證與快速迭代",
           "擔任新北市 FRC 扎根計畫總籌學校，帶領 7 所高中共同建立機構加工基礎"
         ],
-        electrical: [
+        "electrical": [
           "建立標準化配電盤配置、氣動模組管路管理與高負載射擊馬達電流保護",
           "整合視覺感測回饋輔助遠距瞄準，提升連續射擊穩定性",
           "導入隊內固定電池循環檢測與維護表單"
         ],
-        programming: [
+        "programming": [
           "開發視覺目標對準與飛輪轉速閉迴路控制演算法，大幅提升高塔命中率",
           "持續擴充團隊 Java 共用模組並分享予新北市跨校聯訓友隊",
           "建立自主階段路徑測試與賽前模擬驗證流程"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2021.04 南科臺灣 FRC 模擬賽（110.04）",
-          ranking: "聯盟冠軍（Alliance Winner）",
-          awards: [
-            { name: "聯盟冠軍", reason: "展現成熟的 INFINITE RECHARGE 機型迭代成果與高穩定度自動射擊表現，勇奪聯盟冠軍。" }
+          "event": "2021.04 南科臺灣 FRC 模擬賽（110.04）",
+          "ranking": "聯盟冠軍（Alliance Winner）",
+          "awards": [
+            {
+              "name": "聯盟冠軍",
+              "reason": "展現成熟的 INFINITE RECHARGE 機型迭代成果與高穩定度自動射擊表現，勇奪聯盟冠軍。"
+            }
           ]
         },
         {
-          event: "2020.11 FRC 科學園區臺中 5G 數位區域賽（109.11）",
-          ranking: "聯盟冠軍（Alliance Winner）",
-          awards: [
-            { name: "聯盟冠軍 + Industrial Design Award 工業設計獎", reason: "以兼顧機能美感、結構強度與場上高得分率的整體機體設計，雙料抱回冠軍與工業設計獎。" }
+          "event": "2020.11 FRC 科學園區臺中 5G 數位區域賽（109.11）",
+          "ranking": "聯盟冠軍（Alliance Winner）",
+          "awards": [
+            {
+              "name": "聯盟冠軍 + Industrial Design Award 工業設計獎",
+              "reason": "以兼顧機能美感、結構強度與場上高得分率的整體機體設計，雙料抱回冠軍與工業設計獎。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632/FRCLibakrm_Lib",
-        cadUrl: "",
-        notebookSummary: "紀錄疫情期間雙年度連續奪冠之射擊機構迭代、工業設計簡報與 7 校聯合培訓歷程。"
+      "media": {
+        "youtubeEmbedUrl": "",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632/FRCLibakrm_Lib",
+        "cadUrl": "",
+        "notebookSummary": "紀錄疫情期間雙年度連續奪冠之射擊機構迭代、工業設計簡報與 7 校聯合培訓歷程。"
       }
     },
     {
-      year: "2019",
-      gameName: "DESTINATION: DEEP SPACE",
-      robotName: "7632-2019",
-      tagline: "FRC 新秀元年遠征澳洲 Southern Cross 首登國際舞台，返臺勇奪中科季後賽聯盟冠軍與企業家精神獎",
-      status: "FRC 新秀元年",
-      heroImage: "",
-      gameOverview: "2019 DESTINATION: DEEP SPACE 以太空探索為主題，考驗沙塵暴視線遮蔽下的盲操能力、Hatch Panel / Cargo 取放與高台攀升。",
-      tbaSeasonUrl: "https://www.thebluealliance.com/team/7632/2019",
-      summary: "2019 年（民國 108 年）Team 7632 以新秀姿態首度遠征澳洲 Southern Cross Regional 累積海外實戰經驗，返臺後持續迭代改良，於中科 2019 FRC 季後賽勇奪聯盟冠軍與企業家精神獎，奠定後續連年奪牌的堅實基礎。",
-      specs: {
-        mechanical: [
+      "year": "2019",
+      "gameName": "DESTINATION: DEEP SPACE",
+      "robotName": "7632-2019",
+      "tagline": "FRC 新秀元年遠征澳洲 Southern Cross 首登國際舞台，返臺勇奪中科季後賽聯盟冠軍與企業家精神獎",
+      "status": "FRC 新秀元年",
+      "heroImage": "",
+      "gameOverview": "2019 DESTINATION: DEEP SPACE 以太空探索為主題，考驗沙塵暴視線遮蔽下的盲操能力、Hatch Panel / Cargo 取放與高台攀升。",
+      "tbaSeasonUrl": "https://www.thebluealliance.com/team/7632/2019",
+      "summary": "2019 年（民國 108 年）Team 7632 以新秀姿態首度遠征澳洲 Southern Cross Regional 累積海外實戰經驗，返臺後持續迭代改良，於中科 2019 FRC 季後賽勇奪聯盟冠軍與企業家精神獎，奠定後續連年奪牌的堅實基礎。",
+      "specs": {
+        "mechanical": [
           "穩健耐用的競賽底盤與 Hatch Panel / Cargo 取放機構",
           "建置安康高中創客實驗室基礎加工設備與操作規範",
           "以實作原型累積第一代機構設計圖資"
         ],
-        electrical: [
+        "electrical": [
           "完成團隊首套符合 FIRST 規範之配電板與氣動系統建置",
           "建立安全斷電與接線除錯基礎指南",
           "培養首批學生電控維修骨幹"
         ],
-        programming: [
+        "programming": [
           "完成首套 Java WPILib 遙控與攝影機盲操回傳系統",
           "開啟隊內開源程式碼（FRCLibakrm_Lib）累積傳統",
           "留存第一屆技術簡報與新生教學資料"
         ]
       },
-      results: [
+      "results": [
         {
-          event: "2019.08 中科 2019 FRC 季後賽（108.08）",
-          ranking: "聯盟冠軍",
-          awards: [
-            { name: "聯盟冠軍 + 企業家精神獎", reason: "將澳洲首戰吸收的海外經驗轉化為實機改良，於國內季後賽一舉奪下聯盟冠軍與企業家精神獎。" }
+          "event": "2019.08 中科 2019 FRC 季後賽（108.08）",
+          "ranking": "聯盟冠軍",
+          "awards": [
+            {
+              "name": "聯盟冠軍 + 企業家精神獎",
+              "reason": "將澳洲首戰吸收的海外經驗轉化為實機改良，於國內季後賽一舉奪下聯盟冠軍與企業家精神獎。"
+            }
           ]
         },
         {
-          event: "2019.03 FRC Southern Cross Regional（澳洲｜108.03）",
-          ranking: "FRC 新秀元年海外首戰完賽",
-          awards: [
-            { name: "首度踏上 FRC 國際區域賽舞台", isMilestone: true, reason: "從零打造首台工業級競賽機器人並完成海外遠征，開啟安康高中進軍國際 FRC 的起點。" }
+          "event": "2019.03 FRC Southern Cross Regional（澳洲｜108.03）",
+          "ranking": "FRC 新秀元年海外首戰完賽",
+          "awards": [
+            {
+              "name": "首度踏上 FRC 國際區域賽舞台",
+              "isMilestone": true,
+              "reason": "從零打造首台工業級競賽機器人並完成海外遠征，開啟安康高中進軍國際 FRC 的起點。"
+            }
           ]
         }
       ],
-      media: {
-        youtubeEmbedUrl: "",
-        youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632",
-        githubUrl: "https://github.com/team7632/FRCLibakrm_Lib",
-        cadUrl: "",
-        notebookSummary: "珍貴的新秀元年海外出賽紀錄與開源函式庫起點。"
+      "media": {
+        "youtubeEmbedUrl": "",
+        "youtubeChannelUrl": "https://www.youtube.com/@FRCTeam-7632",
+        "githubUrl": "https://github.com/team7632/FRCLibakrm_Lib",
+        "cadUrl": "",
+        "notebookSummary": "珍貴的新秀元年海外出賽紀錄與開源函式庫起點。"
       }
     }
   ],
