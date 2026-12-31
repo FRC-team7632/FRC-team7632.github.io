@@ -165,12 +165,12 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">步驟 2：選擇或拖放要上傳的新照片</label>
-            <label id="banner-dropzone" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-50">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">步驟 2：選擇或拖放要上傳的新照片（選填）</label>
+            <label id="banner-dropzone" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-5 text-center cursor-pointer transition bg-slate-50">
               <input id="banner-file-input" type="file" accept="image/*" class="hidden" />
-              <i class="fa-solid fa-image text-2xl text-blue-600 mb-2"></i>
+              <i class="fa-solid fa-image text-2xl text-blue-600 mb-1.5"></i>
               <p class="text-sm font-bold text-slate-800">點擊選取照片或拖曳至此</p>
-              <p class="text-[11px] text-slate-500 mt-1">支援 JPG / PNG / WebP（自動壓縮 &lt; 260KB）</p>
+              <p class="text-[11px] text-slate-500 mt-1">若只調整現有照片上下位置或改輪播文字，免重傳照片直接按發布即可！</p>
             </label>
             <div id="banner-compress-info" class="hidden mt-2 text-xs font-semibold rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
           </div>
@@ -186,22 +186,36 @@
                 <span>偏上 (0%)</span><span>置中 (50%)</span><span>偏下 (100%)</span>
               </div>
             </div>
+
+            <!-- 首頁輪播專屬文字欄位（選到首頁輪播第 1~4 張時自動顯示） -->
+            <div id="banner-slide-text-fields" class="hidden rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 space-y-2.5">
+              <div class="text-xs font-extrabold text-amber-900"><i class="fa-solid fa-pen-nib mr-1"></i>首頁輪播右下角文字編輯</div>
+              <div>
+                <label for="banner-slide-badge-input" class="block text-[11px] font-bold text-slate-700 mb-1">金色標籤（Badge，例：2026 BOSPHORUS REGIONAL WINNER）</label>
+                <input id="banner-slide-badge-input" placeholder="輸入英文或中文簡短標籤" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono-tech font-bold" />
+              </div>
+              <div>
+                <label for="banner-slide-caption-input" class="block text-[11px] font-bold text-slate-700 mb-1">右下角照片說明文字（Caption）</label>
+                <textarea id="banner-slide-caption-input" rows="2" placeholder="簡述這張輪播照片的賽事或活動故事..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"></textarea>
+              </div>
+            </div>
+
             <div>
-              <label for="banner-alt-input" class="block text-xs font-bold text-slate-700 mb-1">圖片說明文字（選填）</label>
+              <label for="banner-alt-input" class="block text-xs font-bold text-slate-700 mb-1">圖片替代說明（SEO / Alt，選填）</label>
               <input id="banner-alt-input" placeholder="例：2027 FRC 7632 團隊合照" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
             </div>
           </div>
 
           <div class="space-y-2.5 pt-2 border-t border-slate-100">
-            <button type="button" id="banner-apply-btn" disabled
+            <button type="button" id="banner-apply-btn"
               class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-extrabold text-sm shadow transition">
-              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網
+              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網（圖片／位置／文字）
             </button>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" id="banner-download-btn" disabled class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-800 font-bold text-xs transition">
                 <i class="fa-solid fa-download mr-1"></i>下載壓縮圖
               </button>
-              <button type="button" id="banner-copy-code-btn" disabled class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold text-xs transition">
+              <button type="button" id="banner-copy-code-btn" class="py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
                 <i class="fa-regular fa-copy mr-1"></i>複製設定碼
               </button>
             </div>
@@ -214,7 +228,7 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h3 class="font-extrabold text-slate-900 text-base">即時黑金 Banner 預覽</h3>
-                <p class="text-xs text-slate-500">上傳新照片並拉動焦點滑桿即可即時確認構圖與文字清晰度</p>
+                <p class="text-xs text-slate-500">調整焦點滑桿或修改輪播文字即可即時確認構圖與清晰度（免重傳即可發布）</p>
               </div>
               <a id="banner-goto-page-link" href="../index.html#about" target="_blank" class="text-xs font-bold text-blue-700 hover:underline shrink-0">
                 開啟實際頁面 <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
@@ -226,7 +240,7 @@
               <div class="relative z-10 max-w-lg space-y-2">
                 <p id="banner-preview-eyebrow" class="font-mono-tech text-[11px] font-bold tracking-widest uppercase text-amber-400">ABOUT TEAM 7632</p>
                 <h4 id="banner-preview-title" class="text-2xl sm:text-3xl font-extrabold leading-tight drop-shadow">7632 團隊介紹 · An Kang Robotics Maker</h4>
-                <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">預覽文字壓在暗金漸層上的清晰度與右側照片構圖是否平衡。</p>
+                <p id="banner-preview-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed">預覽文字壓在暗金漸層上的清晰度與右側照片構圖是否平衡。</p>
               </div>
             </div>
             <div class="rounded-xl bg-slate-950 text-sky-200 p-3.5 text-xs font-mono-tech overflow-x-auto">
@@ -449,11 +463,14 @@
         </form>
 
         <div class="lg:col-span-7 tech-card p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 id="ev-list-heading" class="text-lg font-extrabold text-slate-900">現有推廣實績清單</h3>
-            <span class="text-xs text-slate-500">增刪完記得按上方「一鍵發布」</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 id="ev-list-heading" class="text-lg font-extrabold text-slate-900">現有推廣實績清單</h3>
+              <p class="text-xs text-slate-500 mt-0.5">點擊任一筆的「編輯」可修改日期、分類、標題、簡介、連結與上傳實拍照片；改完按上方「一鍵發布」。</p>
+            </div>
           </div>
-          <div id="ev-list-container" class="space-y-3 max-h-[680px] overflow-y-auto pr-1"></div>
+          <div id="ev-list-container" class="space-y-3 max-h-[720px] overflow-y-auto pr-1"></div>
+          <input id="ev-edit-photo-input" type="file" accept="image/*" class="hidden" />
         </div>
       </div>
     </section>

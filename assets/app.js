@@ -265,6 +265,7 @@
           src="${esc(activeSlide.src)}"
           onerror="this.onerror=null;this.src='${esc(activeSlide.fallback)}';"
           alt="${esc(activeSlide.alt)}"
+          style="object-position: ${esc(activeSlide.pos || "center 30%")};"
           class="hero-fullbleed-img" />
         <div class="hero-fullbleed-scrim"></div>
 
@@ -2382,6 +2383,7 @@
 
     imgEl.src = sl.src;
     imgEl.alt = sl.alt;
+    imgEl.style.objectPosition = sl.pos || "center 30%";
     badgeEl.textContent = sl.badge;
     capEl.textContent = t(sl.captionZh, sl.captionEn);
     document.querySelectorAll("[data-slide-dot]").forEach((dot) => {

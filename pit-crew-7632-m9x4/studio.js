@@ -203,25 +203,30 @@
     }
   }
 
-  function applyBannerPatchToCode(code, targetKey, relImagePath, altText, posPercent) {
-    const posValue = `center ${Math.max(0, Math.min(100, Number(posPercent) || 35))}%`;
+  function applyBannerPatchToCode(code, targetKey, opts) {
+    const curData = validateSiteDataCode(code);
+    const posValue = `center ${Math.max(0, Math.min(100, Number(opts.posPercent) || 35))}%`;
+
     if (targetKey.startsWith("home-slide-")) {
       const idx = Number(targetKey.replace("home-slide-", ""));
-      const sStart = code.indexOf("heroSlides:");
-      const sEnd = code.indexOf("heroStats:", sStart);
-      if (sStart === -1 || sEnd === -1) throw new Error("找不到 heroSlides 區塊");
-      let cur = -1;
-      const updated = code.slice(sStart, sEnd).replace(/src:\s*"[^"]*"/g, (m) => {
-        cur++;
-        return cur === idx ? `src: "${escapeJsString(relImagePath)}"` : m;
-      });
-      if (cur < idx) throw new Error("指定的首頁輪播索引超出範圍");
-      return code.slice(0, sStart) + updated + code.slice(sEnd);
+      const nextSlides = JSON.parse(JSON.stringify(curData.site.heroSlides || []));
+      if (!nextSlides[idx]) throw new Error("指定的首頁輪播索引超出範圍");
+      if (opts.newRelPath) nextSlides[idx].src = opts.newRelPath;
+      nextSlides[idx].pos = posValue;
+      if (typeof opts.altText === "string" && opts.altText.trim()) nextSlides[idx].alt = opts.altText.trim();
+      if (typeof opts.badge === "string") nextSlides[idx].badge = opts.badge.trim();
+      if (typeof opts.captionZh === "string") nextSlides[idx].captionZh = opts.captionZh.trim();
+      return replaceBlock(code, /\r?\n    heroSlides:\s*\[/, "[", "]", nextSlides, "    ");
     }
-    const lineRegex = new RegExp(`(${targetKey}:\\s*\\{[^\\n]*\\})`);
-    if (!lineRegex.test(code)) throw new Error(`找不到 pageBanners.${targetKey}`);
-    const replacement = `${targetKey}: { src: "${escapeJsString(relImagePath)}", alt: "${escapeJsString(altText)}", pos: "${posValue}" }`;
-    return code.replace(lineRegex, replacement);
+
+    const nextBanners = JSON.parse(JSON.stringify(curData.site.pageBanners || {}));
+    const prev = nextBanners[targetKey] || { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%" };
+    nextBanners[targetKey] = {
+      src: opts.newRelPath || prev.src,
+      alt: (opts.altText && opts.altText.trim()) ? opts.altText.trim() : prev.alt,
+      pos: posValue
+    };
+    return replaceBlock(code, /\r?\n    pageBanners:\s*\{/, "{", "}", nextBanners, "    ");
   }
 
   // =========================================================================
@@ -464,10 +469,14 @@
   const bannerDropzone = document.getElementById("banner-dropzone");
   const posSlider = document.getElementById("banner-pos-slider");
   const posValueEl = document.getElementById("banner-pos-value");
+  const slideTextFields = document.getElementById("banner-slide-text-fields");
+  const slideBadgeInput = document.getElementById("banner-slide-badge-input");
+  const slideCaptionInput = document.getElementById("banner-slide-caption-input");
   const altInput = document.getElementById("banner-alt-input");
   const previewImg = document.getElementById("banner-preview-img");
   const previewEyebrow = document.getElementById("banner-preview-eyebrow");
   const previewTitle = document.getElementById("banner-preview-title");
+  const previewDesc = document.getElementById("banner-preview-desc");
   const gotoLink = document.getElementById("banner-goto-page-link");
   const codePreview = document.getElementById("banner-code-preview");
   const compressInfo = document.getElementById("banner-compress-info");
@@ -486,11 +495,17 @@
   }
 
   function getCurrentBannerConfig(key) {
-    if (!SITE_DATA) return { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%" };
+    if (!SITE_DATA) return { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%", badge: "", captionZh: "" };
     if (key.startsWith("home-slide-")) {
       const idx = Number(key.replace("home-slide-", ""));
       const sl = (SITE_DATA.site.heroSlides || [])[idx] || {};
-      return { src: sl.src || "./assets/images/hero-team-3.jpg", alt: sl.alt || "FRC 7632", pos: "center 30%" };
+      return {
+        src: sl.src || "./assets/images/hero-team-3.jpg",
+        alt: sl.alt || "FRC 7632",
+        pos: sl.pos || "center 30%",
+        badge: sl.badge || "",
+        captionZh: sl.captionZh || ""
+      };
     }
     return (SITE_DATA.site.pageBanners && SITE_DATA.site.pageBanners[key]) || { src: "./assets/images/hero-team-1.jpg", alt: "FRC 7632", pos: "center 35%" };
   }
@@ -499,28 +514,46 @@
     const key = targetSelect.value;
     const pos = posSlider.value;
     const alt = (altInput.value || "FRC Team 7632 Banner").replace(/"/g, '\\"');
-    const relPath = compressedDataUrl ? `./assets/images/banner-${key}.jpg` : (getCurrentBannerConfig(key).src || `./assets/images/banner-${key}.jpg`);
-    codePreview.textContent = key.startsWith("home-slide-")
-      ? `heroSlides[${key.replace("home-slide-", "")}].src = "${relPath}";`
-      : `${key}: { src: "${relPath}", alt: "${alt}", pos: "center ${pos}%" }`;
+    const cur = getCurrentBannerConfig(key);
+    const relPath = compressedDataUrl ? `./assets/images/banner-${key}.jpg` : (cur.src || `./assets/images/banner-${key}.jpg`);
+    if (key.startsWith("home-slide-")) {
+      const b = (slideBadgeInput.value || "").replace(/"/g, '\\"');
+      const cap = (slideCaptionInput.value || "").replace(/"/g, '\\"');
+      codePreview.textContent = `heroSlides[${key.replace("home-slide-", "")}] = { src: "${relPath}", pos: "center ${pos}%", badge: "${b}", captionZh: "${cap}" }`;
+      previewEyebrow.textContent = slideBadgeInput.value || (BANNER_META[key]?.eyebrow || "HOME HERO");
+      previewDesc.textContent = slideCaptionInput.value || "預覽首頁輪播右下角照片說明文字。";
+    } else {
+      codePreview.textContent = `${key}: { src: "${relPath}", alt: "${alt}", pos: "center ${pos}%" }`;
+      previewEyebrow.textContent = (BANNER_META[key] || BANNER_META.about).eyebrow;
+      previewDesc.textContent = "預覽文字壓在暗金漸層上的清晰度與右側照片構圖是否平衡。";
+    }
   }
 
   function syncBannerTargetUI() {
     const key = targetSelect.value;
     const meta = BANNER_META[key] || BANNER_META.about;
     const cur = getCurrentBannerConfig(key);
-    previewEyebrow.textContent = meta.eyebrow;
+    const isHomeSlide = key.startsWith("home-slide-");
+
     previewTitle.textContent = meta.title;
     gotoLink.href = meta.route;
-    const m = String(cur.pos || "center 35%").match(/(\d+)%/);
-    const pct = m ? Number(m[1]) : 35;
+    slideTextFields.classList.toggle("hidden", !isHomeSlide);
+
+    const m = String(cur.pos || (isHomeSlide ? "center 30%" : "center 35%")).match(/(\d+)%/);
+    const pct = m ? Number(m[1]) : (isHomeSlide ? 30 : 35);
     if (!compressedDataUrl) {
       previewImg.src = resolvePreviewPath(cur.src) + "?t=" + Date.now();
       posSlider.value = pct;
       posValueEl.textContent = pct + "%";
       previewImg.style.objectPosition = `center ${pct}%`;
       altInput.value = cur.alt || "";
+      if (isHomeSlide) {
+        slideBadgeInput.value = cur.badge || "";
+        slideCaptionInput.value = cur.captionZh || "";
+      }
     }
+    applyBtn.disabled = false;
+    copyCodeBtn.disabled = false;
     updateBannerCodePreview();
   }
 
@@ -528,6 +561,7 @@
     if (!file || !file.type.startsWith("image/")) return;
     const origKB = Math.round((file.size / 1024) * 10) / 10;
     compressInfo.classList.remove("hidden");
+    compressInfo.className = "mt-2 text-xs font-semibold rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200";
     compressInfo.textContent = "正在自動縮放與壓縮圖片...";
     bannerSaveStatus.classList.add("hidden");
     try {
@@ -556,34 +590,55 @@
     bannerFileInput.value = "";
     compressInfo.classList.add("hidden");
     bannerSaveStatus.classList.add("hidden");
-    applyBtn.disabled = true;
     downloadBtn.disabled = true;
-    copyCodeBtn.disabled = true;
     syncBannerTargetUI();
   });
   posSlider.addEventListener("input", () => { posValueEl.textContent = posSlider.value + "%"; previewImg.style.objectPosition = `center ${posSlider.value}%`; updateBannerCodePreview(); });
   altInput.addEventListener("input", updateBannerCodePreview);
+  slideBadgeInput.addEventListener("input", updateBannerCodePreview);
+  slideCaptionInput.addEventListener("input", updateBannerCodePreview);
 
   applyBtn.addEventListener("click", async () => {
-    if (!compressedDataUrl) return;
     const key = targetSelect.value;
     const meta = BANNER_META[key] || BANNER_META.about;
+    const isHomeSlide = key.startsWith("home-slide-");
+    const hasNewImage = Boolean(compressedDataUrl);
     const repoImgPath = `assets/images/banner-${key}.jpg`;
-    const relImgPath = `./${repoImgPath}`;
+    const newRelPath = hasNewImage ? `./${repoImgPath}` : "";
 
     applyBtn.disabled = true;
     applyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在驗證並發布...';
     try {
       if (ghConnected) {
+        const extraFiles = hasNewImage ? [{ path: repoImgPath, base64: dataUrlToBase64(compressedDataUrl) }] : [];
+        const commitMsg = hasNewImage
+          ? `Update banner image & settings: ${key}`
+          : `Update banner position/text: ${key}`;
         const res = await publishSiteDataUpdate(
-          `Update banner image: ${key}`,
-          (code) => applyBannerPatchToCode(code, key, relImgPath, altInput.value || meta.title, Number(posSlider.value)),
-          [{ path: repoImgPath, base64: dataUrlToBase64(compressedDataUrl) }]
+          commitMsg,
+          (code) => applyBannerPatchToCode(code, key, {
+            newRelPath,
+            altText: altInput.value || meta.title,
+            posPercent: Number(posSlider.value),
+            badge: isHomeSlide ? slideBadgeInput.value : undefined,
+            captionZh: isHomeSlide ? slideCaptionInput.value : undefined
+          }),
+          extraFiles
         );
+        compressedDataUrl = "";
+        bannerFileInput.value = "";
+        downloadBtn.disabled = true;
+        compressInfo.classList.add("hidden");
         bannerSaveStatus.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200";
         bannerSaveStatus.classList.remove("hidden");
-        bannerSaveStatus.innerHTML = renderPublishSuccessHtml(res, meta.hash, `已上傳 ${relImgPath}（${compressedSizeKB} KB）。`);
+        const detail = hasNewImage
+          ? `已上傳 ${newRelPath}（${compressedSizeKB} KB）並套用位置與文字。`
+          : `已更新位置（center ${posSlider.value}%）與文字設定（沿用現有照片，免重傳）。`;
+        bannerSaveStatus.innerHTML = renderPublishSuccessHtml(res, meta.hash, detail);
       } else if (localApiReady) {
+        if (!hasNewImage) {
+          throw new Error("本機模式調整文字／位置請改用上方「幹部金鑰」線上直連發布（或重新選擇圖片本機覆寫）。");
+        }
         const resp = await fetch("/api/update-banner", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -603,7 +658,7 @@
       bannerSaveStatus.textContent = "發布失敗：" + err.message;
     } finally {
       applyBtn.disabled = false;
-      applyBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
+      applyBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網（圖片／位置／文字）';
     }
   });
 
@@ -1033,15 +1088,20 @@
   });
 
   // =========================================================================
-  // PANEL 4: OUTREACH 推廣活動管理（NEW！）
+  // PANEL 4: OUTREACH 推廣活動管理（完整支援新增 + 現有項目全欄位與照片編輯）
   // =========================================================================
   let eventsState = [];
   let pendingEventPhotos = []; // [{ dataUrl, sizeKB, label }]
+  let editingEventIdx = null;
+  let editPhotoTargetIdx = null;
+  const EV_CATEGORIES = ["科普推廣", "創客展覽", "夏令營", "隊伍培訓", "聯合培訓", "領航總籌", "國際交流", "技術發表", "公益志工", "公益互動", "榮耀授旗", "廣播專訪", "媒體合作", "社團授證", "文化跨界展覽"];
+
   const evAddForm = document.getElementById("ev-add-form");
   const evPhotosInput = document.getElementById("ev-photos-input");
   const evPhotosPreview = document.getElementById("ev-photos-preview");
   const evListHeading = document.getElementById("ev-list-heading");
   const evListContainer = document.getElementById("ev-list-container");
+  const evEditPhotoInput = document.getElementById("ev-edit-photo-input");
   const eventsSaveBtn = document.getElementById("events-save-btn");
   const eventsSaveStatus = document.getElementById("events-save-status");
 
@@ -1063,30 +1123,178 @@
     `).join("");
   });
 
+  evEditPhotoInput.addEventListener("change", async () => {
+    const file = evEditPhotoInput.files?.[0];
+    if (!file || editPhotoTargetIdx === null) return;
+    const ev = eventsState[editPhotoTargetIdx];
+    if (!ev) return;
+    try {
+      const res = await compressPhotoToJpeg(file, 1200, 220);
+      const repoPath = `assets/images/events/ev-${String(ev.date || "event").replace(/[^0-9-]/g, "")}-${Date.now().toString(36)}.jpg`;
+      pendingBinaryUploads.set(repoPath, { base64: dataUrlToBase64(res.dataUrl), previewDataUrl: res.dataUrl });
+      if (!Array.isArray(ev.images)) ev.images = [];
+      if (ev.images.length >= 2) ev.images.shift();
+      ev.images.push({ label: ev.title || "活動現場照", url: `./${repoPath}` });
+      renderEventsManager();
+      eventsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+      eventsSaveStatus.classList.remove("hidden");
+      eventsSaveStatus.innerHTML = `<i class="fa-solid fa-image mr-1.5"></i>已為「<strong>${escAttr(ev.title)}</strong>」加上壓縮實拍照片（${res.sizeKB} KB）！請記得按上方「<strong>一鍵發布到正式官網</strong>」。`;
+    } catch (err) {
+      alert("照片處理失敗：" + err.message);
+    } finally {
+      evEditPhotoInput.value = "";
+    }
+  });
+
   function renderEventsManager() {
     evListHeading.textContent = `現有推廣實績清單（共 ${eventsState.length} 筆）`;
-    evListContainer.innerHTML = eventsState.map((ev, idx) => `
-      <div class="rounded-xl border ${ev.highlight ? "border-l-4 border-l-amber-400 border-slate-200" : "border-slate-200"} bg-slate-50/70 p-3.5 space-y-2">
-        <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">${escAttr(ev.date)}</span>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escAttr(ev.category)}</span>
-            ${ev.highlight ? '<span class="text-[10px] font-bold text-amber-700">★ 重點</span>' : ""}
-            ${ev.images && ev.images.length ? `<span class="text-[10px] font-bold text-emerald-700"><i class="fa-solid fa-image mr-0.5"></i>${ev.images.length} 張圖</span>` : ""}
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-ev-move="up" data-ev-idx="${idx}" ${idx === 0 ? "disabled" : ""} class="px-2 py-1 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-up"></i></button>
-            <button type="button" data-ev-move="down" data-ev-idx="${idx}" ${idx === eventsState.length - 1 ? "disabled" : ""} class="px-2 py-1 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-down"></i></button>
-            <button type="button" data-ev-del="${idx}" class="px-2 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
-          </div>
-        </div>
-        <input data-ev-field="title" data-ev-idx="${idx}" value="${escAttr(ev.title)}" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm font-bold text-slate-900" />
-        <textarea data-ev-field="summary" data-ev-idx="${idx}" rows="2" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600">${escAttr(ev.summary)}</textarea>
-      </div>
-    `).join("");
+    evListContainer.innerHTML = eventsState.map((ev, idx) => {
+      const isEditing = editingEventIdx === idx;
+      const imgs = Array.isArray(ev.images) ? ev.images.filter((im) => im && im.url) : [];
+      const catOpts = Array.from(new Set([...EV_CATEGORIES, ev.category || "科普推廣"]));
 
+      if (isEditing) {
+        return `
+          <div class="rounded-xl border-2 border-blue-500 bg-blue-50/30 p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-blue-200/70">
+              <span class="text-xs font-extrabold text-blue-700"><i class="fa-solid fa-pen-to-square mr-1"></i>正在編輯第 ${idx + 1} 筆活動</span>
+              <button type="button" data-ev-done="${idx}" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+                <i class="fa-solid fa-check mr-1"></i>完成此筆編輯（收合）
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">日期（YYYY-MM）</label>
+                <input data-ev-field="date" data-ev-idx="${idx}" value="${escAttr(ev.date)}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">活動分類</label>
+                <select data-ev-field="category" data-ev-idx="${idx}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                  ${catOpts.map((c) => `<option value="${escAttr(c)}" ${c === ev.category ? "selected" : ""}>${escAttr(c)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="flex items-end pb-1.5">
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                  <input type="checkbox" data-ev-highlight="${idx}" ${ev.highlight ? "checked" : ""} class="w-4 h-4 rounded text-blue-600" />
+                  <span>重點里程碑 ★</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">活動標題</label>
+              <input data-ev-field="title" data-ev-idx="${idx}" value="${escAttr(ev.title)}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">活動簡介</label>
+              <textarea data-ev-field="summary" data-ev-idx="${idx}" rows="3" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700">${escAttr(ev.summary)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">專屬貼文／新聞連結（選填）</label>
+                <input data-ev-field="linkUrl" data-ev-idx="${idx}" value="${escAttr(ev.linkUrl || "")}" placeholder="https://..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">連結按鈕文字（選填）</label>
+                <input data-ev-field="linkLabel" data-ev-idx="${idx}" value="${escAttr(ev.linkLabel || "")}" placeholder="例：查看新聞報導" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" />
+              </div>
+            </div>
+            <!-- 活動照片管理 -->
+            <div class="pt-2 border-t border-blue-200/60 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-700">活動現場照片（${imgs.length} / 2 張）</span>
+                <button type="button" data-ev-add-photo="${idx}" class="px-2.5 py-1 rounded-lg bg-white border border-blue-300 hover:bg-blue-50 text-blue-700 font-bold text-xs transition">
+                  <i class="fa-solid fa-image mr-1"></i>＋ 上傳實拍照片（自動壓縮）
+                </button>
+              </div>
+              ${imgs.length ? `
+                <div class="grid grid-cols-2 gap-2">
+                  ${imgs.map((im, imgIdx) => {
+                    const key = im.url.startsWith("./") ? im.url.slice(2) : "";
+                    const staged = key ? pendingBinaryUploads.get(key) : null;
+                    const src = staged ? staged.previewDataUrl : resolvePreviewPath(im.url);
+                    return `
+                      <div class="relative rounded-lg overflow-hidden border border-slate-200 bg-white">
+                        <img src="${escAttr(src)}" class="w-full h-24 object-cover" />
+                        <button type="button" data-ev-del-photo="${idx}:${imgIdx}" title="移除此照片"
+                          class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-[10px] flex items-center justify-center shadow">
+                          <i class="fa-solid fa-xmark"></i>
+                        </button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : '<p class="text-[11px] text-slate-400">目前無附圖（純文字呈現，可點擊右側按鈕補上傳現場照片）。</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rounded-xl border ${ev.highlight ? "border-l-4 border-l-amber-400 border-slate-200" : "border-slate-200"} bg-slate-50/70 p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-amber-300">${escAttr(ev.date)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escAttr(ev.category)}</span>
+              ${ev.highlight ? '<span class="text-[10px] font-bold text-amber-700">★ 重點</span>' : ""}
+              ${imgs.length ? `<span class="text-[10px] font-bold text-emerald-700"><i class="fa-solid fa-image mr-0.5"></i>${imgs.length} 張圖</span>` : ""}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-ev-edit="${idx}" class="px-2.5 py-1 rounded-lg border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 font-bold text-xs transition">
+                <i class="fa-solid fa-pen-to-square mr-1"></i>編輯
+              </button>
+              <button type="button" data-ev-move="up" data-ev-idx="${idx}" ${idx === 0 ? "disabled" : ""} title="上移" class="px-2 py-1 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-up"></i></button>
+              <button type="button" data-ev-move="down" data-ev-idx="${idx}" ${idx === eventsState.length - 1 ? "disabled" : ""} title="下移" class="px-2 py-1 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-down"></i></button>
+              <button type="button" data-ev-del="${idx}" title="刪除" class="px-2 py-1 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <div class="text-sm font-extrabold text-slate-900 leading-snug">${escAttr(ev.title)}</div>
+          <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${escAttr(ev.summary)}</p>
+        </div>
+      `;
+    }).join("");
+
+    evListContainer.querySelectorAll("[data-ev-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => { editingEventIdx = Number(btn.dataset.evEdit); renderEventsManager(); });
+    });
+    evListContainer.querySelectorAll("[data-ev-done]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingEventIdx = null;
+        renderEventsManager();
+        eventsSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+        eventsSaveStatus.classList.remove("hidden");
+        eventsSaveStatus.innerHTML = '<i class="fa-solid fa-circle-info mr-1.5"></i>已暫存該筆活動修改！全部編輯完請點上方「<strong>一鍵發布到正式官網</strong>」同步上線。';
+      });
+    });
     evListContainer.querySelectorAll("[data-ev-field]").forEach((el) => {
-      el.addEventListener("input", () => { eventsState[Number(el.dataset.evIdx)][el.dataset.evField] = el.value; });
+      const handler = () => {
+        const i = Number(el.dataset.evIdx);
+        const f = el.dataset.evField;
+        eventsState[i][f] = el.value;
+        if (f === "date") {
+          const yr = String(el.value || "").trim().slice(0, 4);
+          if (/^\d{4}$/.test(yr)) eventsState[i].year = yr;
+        }
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    });
+    evListContainer.querySelectorAll("[data-ev-highlight]").forEach((chk) => {
+      chk.addEventListener("change", () => { eventsState[Number(chk.dataset.evHighlight)].highlight = chk.checked; });
+    });
+    evListContainer.querySelectorAll("[data-ev-add-photo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editPhotoTargetIdx = Number(btn.dataset.evAddPhoto);
+        evEditPhotoInput.click();
+      });
+    });
+    evListContainer.querySelectorAll("[data-ev-del-photo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [evIdx, imgIdx] = btn.dataset.evDelPhoto.split(":").map(Number);
+        if (Array.isArray(eventsState[evIdx]?.images)) {
+          eventsState[evIdx].images.splice(imgIdx, 1);
+          renderEventsManager();
+        }
+      });
     });
     evListContainer.querySelectorAll("[data-ev-move]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1094,11 +1302,19 @@
         const swap = btn.dataset.evMove === "up" ? i - 1 : i + 1;
         if (swap < 0 || swap >= eventsState.length) return;
         [eventsState[i], eventsState[swap]] = [eventsState[swap], eventsState[i]];
+        if (editingEventIdx === i) editingEventIdx = swap;
+        else if (editingEventIdx === swap) editingEventIdx = i;
         renderEventsManager();
       });
     });
     evListContainer.querySelectorAll("[data-ev-del]").forEach((btn) => {
-      btn.addEventListener("click", () => { eventsState.splice(Number(btn.dataset.evDel), 1); renderEventsManager(); });
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.evDel);
+        eventsState.splice(i, 1);
+        if (editingEventIdx === i) editingEventIdx = null;
+        else if (editingEventIdx !== null && editingEventIdx > i) editingEventIdx--;
+        renderEventsManager();
+      });
     });
   }
 
