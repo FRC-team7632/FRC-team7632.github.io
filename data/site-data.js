@@ -55,7 +55,7 @@ window.TEAM7632_DATA = {
         captionEn: "Celebrating our 2026 Bosphorus Regional Championship win with our alliance partners in Turkey."
       },
       {
-        src: "./assets/images/robot-match-2026.jpg",
+        src: "./assets/images/banner-home-slide-1.jpg",
         fallback: "https://drive.google.com/thumbnail?id=1NNE09QPbDKYd4j5F3_pdf4fN9B40GDHp&sz=w1400",
         alt: "FRC 7632 2026 機器人賽場實戰照片",
         badge: "2026 REBUILT™ · ON-FIELD ACTION",
