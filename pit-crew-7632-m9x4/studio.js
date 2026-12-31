@@ -676,6 +676,274 @@
   });
 
   // =========================================================================
+  // PANEL 1.5: HOME HIGHLIGHTS 首頁最新亮點（自動連動 × 手動自訂＋換圖）
+  // =========================================================================
+  let highlightsState = [];
+  let hlPhotoTargetIdx = null;
+  const hlCardsContainer = document.getElementById("hl-cards-container");
+  const hlPhotoInput = document.getElementById("hl-photo-input");
+  const hlSaveBtn = document.getElementById("hl-save-btn");
+  const hlSaveStatus = document.getElementById("hl-save-status");
+
+  const HL_SOURCE_OPTIONS = [
+    { value: "manual", label: "手動自訂文案與連結" },
+    { value: "latestSeason", label: "🔄 自動連動：最新賽季" },
+    { value: "fundraising", label: "🔄 自動連動：2027 募款進度" },
+    { value: "latestEvent", label: "🔄 自動連動：最新推廣活動＋總筆數" },
+    { value: "recruitment", label: "🔄 自動連動：新生招募開關狀態" }
+  ];
+
+  const HL_ROUTE_PRESETS = [
+    { value: "#season/2026", label: "2026 賽季專頁 (#season/2026)" },
+    { value: "#seasons", label: "賽季與戰績總覽 (#seasons)" },
+    { value: "#sponsors-2027", label: "2027 贊助與募款方案 (#sponsors-2027)" },
+    { value: "#csr", label: "企業 CSR / ESG 合作 (#csr)" },
+    { value: "#outreach", label: "領航與推廣實績 (#outreach)" },
+    { value: "#about", label: "關於我們 (#about)" },
+    { value: "#join", label: "加入我們／新生招募 (#join)" }
+  ];
+
+  function computeHighlightPreview(card) {
+    const src = card.autoSource || "manual";
+    if (!SITE_DATA || src === "manual") return card;
+    if (src === "latestSeason" && SITE_DATA.seasons?.length) {
+      const s = SITE_DATA.seasons[0];
+      return {
+        ...card,
+        category: `最新賽季｜${s.year} ${s.gameName}`,
+        badge: s.status || "最新賽季",
+        title: s.tagline || `${s.year} ${s.gameName}`,
+        summary: s.summary || "",
+        ctaText: `查看 ${s.year} 賽季專頁與完整戰績`,
+        route: `#season/${s.year}`,
+        image: card.preferCustomImage && card.image ? card.image : (s.galleryImage || s.heroImage || card.image || "./assets/images/hero-team-3.jpg")
+      };
+    }
+    if (src === "fundraising" && SITE_DATA.sponsors?.fundraising2027) {
+      const fr = SITE_DATA.sponsors.fundraising2027;
+      return {
+        ...card,
+        category: `遠征募款計畫｜${fr.deadline || "2027 區域賽"}`,
+        badge: fr.shortfall ? `尚待募集 ${fr.shortfall}` : "2027 募款啟動",
+        title: fr.title || "",
+        summary: `年度總預算 ${fr.totalBudget || ""}（目前尚待募集 ${fr.shortfall || ""}）。${fr.scholarshipHighlight || fr.subtitle || ""}`,
+        ctaText: "查看 2027 預算與贊助方案",
+        route: "#sponsors-2027",
+        image: card.image || "./assets/images/robot-match-2026.jpg"
+      };
+    }
+    if (src === "latestEvent" && SITE_DATA.events?.length) {
+      const ev = SITE_DATA.events[0];
+      const total = SITE_DATA.events.length;
+      const evImg = ev.images?.[0]?.url || "";
+      return {
+        ...card,
+        category: `最新推廣｜${ev.date || ""}（共 ${total} 項實績）`,
+        badge: ev.category || "領航與推廣",
+        title: ev.title || "",
+        summary: ev.summary || "",
+        ctaText: `瀏覽全部 ${total} 筆領航與推廣紀錄`,
+        route: "#outreach",
+        image: card.preferCustomImage && card.image ? card.image : (evImg || card.image || "./assets/images/hero-team-2.jpg")
+      };
+    }
+    if (src === "recruitment" && SITE_DATA.join) {
+      const j = SITE_DATA.join;
+      const open = Boolean(j.isRecruitingOpen && SITE_DATA.site?.contact?.joinFormUrl);
+      return {
+        ...card,
+        category: "加入我們｜FRC Team 7632",
+        badge: open ? "新生招募進行中" : "每年 8 月開放招募",
+        title: open ? "安康高中 FRC 7632 新生招募正式開跑！" : (j.headline || ""),
+        summary: open ? (j.intro || "") : (j.closedNoticeDesc || j.intro || ""),
+        ctaText: open ? "立即前往報名表單" : "查看招募時程與 FAQ",
+        route: "#join",
+        image: card.image || "./assets/images/hero-team-1.jpg"
+      };
+    }
+    return card;
+  }
+
+  hlPhotoInput.addEventListener("change", async () => {
+    const f = hlPhotoInput.files?.[0];
+    if (!f || hlPhotoTargetIdx === null) return;
+    try {
+      const res = await compressPhotoToJpeg(f, 1200, 220);
+      const repoPath = `assets/images/highlight-card-${hlPhotoTargetIdx + 1}.jpg`;
+      pendingBinaryUploads.set(repoPath, { base64: dataUrlToBase64(res.dataUrl), previewDataUrl: res.dataUrl });
+      highlightsState[hlPhotoTargetIdx].image = `./${repoPath}`;
+      highlightsState[hlPhotoTargetIdx].preferCustomImage = true;
+      renderHighlightsEditor();
+      hlSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+      hlSaveStatus.classList.remove("hidden");
+      hlSaveStatus.innerHTML = `<i class="fa-solid fa-image mr-1.5"></i>已為「<strong>亮點卡片 #${hlPhotoTargetIdx + 1}</strong>」壓縮並暫存新封面圖（${res.sizeKB} KB）！請點上方「<strong>一鍵發布到正式官網</strong>」。`;
+    } catch (err) {
+      alert("圖片處理失敗：" + err.message);
+    } finally {
+      hlPhotoInput.value = "";
+    }
+  });
+
+  function renderHighlightsEditor() {
+    if (!hlCardsContainer) return;
+    hlCardsContainer.innerHTML = highlightsState.map((card, idx) => {
+      const srcMode = card.autoSource || "manual";
+      const isAuto = srcMode !== "manual";
+      const preview = computeHighlightPreview(card);
+      const imgKey = preview.image && preview.image.startsWith("./") ? preview.image.slice(2) : "";
+      const staged = imgKey ? pendingBinaryUploads.get(imgKey) : null;
+      const previewImgSrc = staged ? staged.previewDataUrl : resolvePreviewPath(preview.image);
+
+      return `
+        <div class="tech-card overflow-hidden flex flex-col justify-between">
+          <div class="p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+              <span class="font-mono-tech text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-900 text-amber-300">亮點卡片 #${idx + 1}</span>
+              <span class="text-[11px] font-bold ${isAuto ? "text-emerald-700" : "text-blue-700"}">${isAuto ? "🔄 自動連動模式" : "✏️ 手動自訂模式"}</span>
+            </div>
+
+            <!-- 即時縮圖預覽＋換圖 -->
+            <div class="space-y-2">
+              <div class="aspect-[16/9] rounded-xl overflow-hidden bg-slate-900 relative border border-slate-200">
+                <img src="${escAttr(previewImgSrc)}" alt="亮點 #${idx + 1}" class="w-full h-full object-cover" />
+                <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/95 text-slate-900 shadow">${escAttr(preview.badge)}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" data-hl-upload="${idx}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+                  <i class="fa-solid fa-image mr-1 text-blue-600"></i>上傳自訂縮圖
+                </button>
+                ${isAuto ? `
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                    <input type="checkbox" data-hl-custom-img="${idx}" ${card.preferCustomImage ? "checked" : ""} class="w-3.5 h-3.5 rounded text-blue-600" />
+                    <span>優先用自訂圖</span>
+                  </label>
+                ` : ""}
+              </div>
+            </div>
+
+            <!-- 連動來源選擇 -->
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">資料來源模式</label>
+              <select data-hl-source="${idx}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900">
+                ${HL_SOURCE_OPTIONS.map((opt) => `<option value="${opt.value}" ${opt.value === srcMode ? "selected" : ""}>${opt.label}</option>`).join("")}
+              </select>
+            </div>
+
+            ${isAuto ? `
+              <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3.5 space-y-1.5 text-xs">
+                <div class="font-bold text-emerald-800"><i class="fa-solid fa-link mr-1"></i>目前自動連動預覽（將隨網站內容即時更新）</div>
+                <div class="font-mono-tech text-[11px] text-slate-500">${escAttr(preview.category)}</div>
+                <div class="font-extrabold text-slate-900 text-sm leading-snug">${escAttr(preview.title)}</div>
+                <p class="text-slate-600 leading-relaxed line-clamp-3">${escAttr(preview.summary)}</p>
+                <div class="pt-1 flex items-center justify-between">
+                  <span class="text-blue-700 font-bold">${escAttr(preview.ctaText)} →</span>
+                  <button type="button" data-hl-copy-to-manual="${idx}" class="text-[11px] font-bold text-amber-800 hover:underline">帶入並轉手動微調</button>
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-2.5 pt-1">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">分類小標</label>
+                    <input data-hl-field="category" data-hl-idx="${idx}" value="${escAttr(card.category)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">左上角徽章</label>
+                    <input data-hl-field="badge" data-hl-idx="${idx}" value="${escAttr(card.badge)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">卡片主標題</label>
+                  <input data-hl-field="title" data-hl-idx="${idx}" value="${escAttr(card.title)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">摘要說明</label>
+                  <textarea data-hl-field="summary" data-hl-idx="${idx}" rows="3" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">${escAttr(card.summary)}</textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">底部連結文字</label>
+                    <input data-hl-field="ctaText" data-hl-idx="${idx}" value="${escAttr(card.ctaText)}" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">點擊跳轉分頁</label>
+                    <input data-hl-field="route" data-hl-idx="${idx}" list="hl-route-list" value="${escAttr(card.route)}" placeholder="#season/2026" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-mono-tech" />
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("") + `<datalist id="hl-route-list">${HL_ROUTE_PRESETS.map((r) => `<option value="${r.value}">${r.label}</option>`).join("")}</datalist>`;
+
+    hlCardsContainer.querySelectorAll("[data-hl-source]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const i = Number(sel.dataset.hlSource);
+        highlightsState[i].autoSource = sel.value;
+        renderHighlightsEditor();
+      });
+    });
+    hlCardsContainer.querySelectorAll("[data-hl-custom-img]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        highlightsState[Number(chk.dataset.hlCustomImg)].preferCustomImage = chk.checked;
+        renderHighlightsEditor();
+      });
+    });
+    hlCardsContainer.querySelectorAll("[data-hl-copy-to-manual]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.hlCopyToManual);
+        const snap = computeHighlightPreview(highlightsState[i]);
+        highlightsState[i] = { ...snap, autoSource: "manual" };
+        renderHighlightsEditor();
+      });
+    });
+    hlCardsContainer.querySelectorAll("[data-hl-upload]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        hlPhotoTargetIdx = Number(btn.dataset.hlUpload);
+        hlPhotoInput.click();
+      });
+    });
+    hlCardsContainer.querySelectorAll("[data-hl-field]").forEach((el) => {
+      el.addEventListener("input", () => {
+        highlightsState[Number(el.dataset.hlIdx)][el.dataset.hlField] = el.value;
+      });
+    });
+  }
+
+  document.getElementById("hl-copy-btn")?.addEventListener("click", () => {
+    navigator.clipboard.writeText("homeHighlights: " + JSON.stringify(highlightsState, null, 2) + ",");
+  });
+
+  hlSaveBtn?.addEventListener("click", async () => {
+    hlSaveBtn.disabled = true;
+    hlSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在驗證並發布...';
+    try {
+      const extraFiles = [];
+      for (const [p, v] of pendingBinaryUploads.entries()) {
+        if (p.startsWith("assets/images/highlight-card-")) extraFiles.push({ path: p, base64: v.base64 });
+      }
+      const res = await publishSiteDataUpdate(
+        "Update Home latest highlights (auto-sync & custom cards) via Pit Crew Studio",
+        (code) => replaceBlock(code, /\r?\n  homeHighlights:\s*\[/, "[", "]", highlightsState, "  "),
+        extraFiles
+      );
+      extraFiles.forEach((f) => pendingBinaryUploads.delete(f.path));
+      renderHighlightsEditor();
+      hlSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
+      hlSaveStatus.classList.remove("hidden");
+      hlSaveStatus.innerHTML = renderPublishSuccessHtml(res, "#home", "首頁 3 張最新亮點設定已同步更新！");
+    } catch (err) {
+      hlSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
+      hlSaveStatus.classList.remove("hidden");
+      hlSaveStatus.textContent = "發布失敗：" + err.message;
+    } finally {
+      hlSaveBtn.disabled = false;
+      hlSaveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
+    }
+  });
+
+  // =========================================================================
   // PANEL 2: ABOUT 關於我們與大事記
   // =========================================================================
   let aboutState = {};
@@ -1629,6 +1897,8 @@
   // =========================================================================
   function refreshAllEditorsFromSiteData() {
     syncBannerTargetUI();
+    highlightsState = SITE_DATA?.homeHighlights ? JSON.parse(JSON.stringify(SITE_DATA.homeHighlights)) : [];
+    renderHighlightsEditor();
     loadAboutEditor();
     sponsorsByYearState = SITE_DATA?.sponsors?.byYear ? JSON.parse(JSON.stringify(SITE_DATA.sponsors.byYear)) : [];
     renderSponsorsManager();

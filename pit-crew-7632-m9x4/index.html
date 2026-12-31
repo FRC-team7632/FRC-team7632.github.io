@@ -113,6 +113,9 @@
       <button type="button" data-tab="banner" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-blue-600 text-white">
         <i class="fa-solid fa-panorama mr-1.5"></i>更換各頁 Banner
       </button>
+      <button type="button" data-tab="highlights" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
+        <i class="fa-solid fa-star mr-1.5"></i>首頁最新亮點 (3卡)
+      </button>
       <button type="button" data-tab="about" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-blue-400">
         <i class="fa-solid fa-users-gear mr-1.5"></i>關於我們／大事記
       </button>
@@ -250,6 +253,27 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== PANEL 1.5: HOME HIGHLIGHTS ==================== -->
+    <section id="panel-highlights" class="tab-panel hidden space-y-6">
+      <div class="tech-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">首頁「最新亮點」3 張導流卡管理（自動連動 × 手動策展）</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">每張卡皆可選擇「🔄 自動連動最新賽季／募款／推廣活動／招募開關」，或切為「手動自訂」自由換圖改標題推檔期！</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="hl-save-btn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow transition">
+            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網
+          </button>
+          <button type="button" id="hl-copy-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+            <i class="fa-regular fa-copy mr-1"></i>複製設定碼
+          </button>
+        </div>
+      </div>
+      <div id="hl-save-status" class="hidden text-sm font-semibold rounded-xl p-4"></div>
+      <div id="hl-cards-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+      <input id="hl-photo-input" type="file" accept="image/*" class="hidden" />
     </section>
 
     <!-- ==================== PANEL 2: ABOUT ==================== -->

@@ -229,6 +229,67 @@
     `;
   }
 
+  // 智慧解析首頁「最新亮點」卡片（支援自動連動最新賽季／募款進度／最新推廣活動／招募狀態，或手動自訂覆寫）
+  function resolveHomeHighlightCard(card) {
+    const src = card.autoSource || "manual";
+    if (src === "latestSeason" && DATA.seasons && DATA.seasons.length) {
+      const s = DATA.seasons[0];
+      return {
+        ...card,
+        category: `最新賽季｜${s.year} ${s.gameName}`,
+        badge: s.status || "最新賽季",
+        title: s.tagline || `${s.year} ${s.gameName} 賽季成果`,
+        summary: s.summary || card.summary,
+        ctaText: `查看 ${s.year} 賽季專頁與完整戰績`,
+        route: `#season/${s.year}`,
+        image: card.preferCustomImage && card.image ? card.image : (s.galleryImage || s.heroImage || card.image || "./assets/images/hero-team-3.jpg")
+      };
+    }
+    if (src === "fundraising" && DATA.sponsors && DATA.sponsors.fundraising2027) {
+      const fr = DATA.sponsors.fundraising2027;
+      return {
+        ...card,
+        category: `遠征募款計畫｜${fr.deadline || "2027 區域賽"}`,
+        badge: fr.shortfall ? `尚待募集 ${fr.shortfall}` : "2027 募款啟動",
+        title: fr.title || card.title,
+        summary: `年度總預算 ${fr.totalBudget || ""}（目前尚待募集 ${fr.shortfall || ""}）。${fr.scholarshipHighlight || fr.subtitle || ""}`,
+        ctaText: "查看 2027 預算與贊助方案",
+        route: "#sponsors-2027",
+        image: card.image || "./assets/images/robot-match-2026.jpg"
+      };
+    }
+    if (src === "latestEvent" && DATA.events && DATA.events.length) {
+      const ev = DATA.events[0];
+      const total = DATA.events.length;
+      const evImg = ev.images && ev.images[0] && ev.images[0].url ? ev.images[0].url : "";
+      return {
+        ...card,
+        category: `最新推廣｜${ev.date || ""}（共 ${total} 項實績）`,
+        badge: ev.category || "領航與推廣",
+        title: ev.title || card.title,
+        summary: ev.summary || card.summary,
+        ctaText: `瀏覽全部 ${total} 筆領航與推廣紀錄`,
+        route: "#outreach",
+        image: card.preferCustomImage && card.image ? card.image : (evImg || card.image || "./assets/images/hero-team-2.jpg")
+      };
+    }
+    if (src === "recruitment" && DATA.join) {
+      const j = DATA.join;
+      const open = Boolean(j.isRecruitingOpen && DATA.site?.contact?.joinFormUrl);
+      return {
+        ...card,
+        category: "加入我們｜FRC Team 7632",
+        badge: open ? "新生招募進行中" : "每年 8 月開放招募",
+        title: open ? "安康高中 FRC 7632 新生招募正式開跑！" : (j.headline || card.title),
+        summary: open ? (j.intro || "") : (j.closedNoticeDesc || j.intro || ""),
+        ctaText: open ? "立即前往報名表單" : "查看招募時程與 FAQ",
+        route: "#join",
+        image: card.image || "./assets/images/hero-team-1.jpg"
+      };
+    }
+    return card;
+  }
+
   // =========================================================================
   // 頁面 1：首頁 (Home — 對標 Team 254 滿版實景 Hero + 精選夥伴條)
   // =========================================================================
@@ -390,7 +451,9 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          ${DATA.homeHighlights.map((card) => `
+          ${DATA.homeHighlights.map((rawCard) => {
+            const card = resolveHomeHighlightCard(rawCard);
+            return `
             <a href="${esc(card.route)}" class="tech-card overflow-hidden flex flex-col justify-between group hover:border-amber-400/60 transition cursor-pointer">
               <div>
                 <div class="aspect-[16/9] bg-slate-900 overflow-hidden relative">
@@ -413,7 +476,8 @@
                 </span>
               </div>
             </a>
-          `).join("")}
+          `;
+          }).join("")}
         </div>
       </section>
 
