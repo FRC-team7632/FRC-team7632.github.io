@@ -55,7 +55,7 @@ window.TEAM7632_DATA = {
         "pos": "center 27%"
       },
       "sponsors": {
-        "src": "./assets/images/hero-team-3.jpg",
+        "src": "./assets/images/banner-sponsors.jpg",
         "alt": "2026 土耳其 Bosphorus 區賽奪冠舉機合影",
         "pos": "center 35%"
       },
