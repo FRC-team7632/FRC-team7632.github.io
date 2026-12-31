@@ -2038,37 +2038,319 @@
   });
 
   // =========================================================================
-  // PANEL 6: SEASON 新增賽季（支援預覽 + 一鍵發布）
+  // PANEL 6: SEASONS MANAGER 歷年賽季專頁管理（支援新增 + 舊賽季完整編輯與補照片）
   // =========================================================================
+  let seasonsState = [];
+  let editingSeasonIdx = null;
+  let seasonPhotoTarget = null; // { idx, field: "heroImage" | "galleryImage" }
+  let pendingNewSeasonHero = null;
+
   const seasonForm = document.getElementById("season-form");
   const seasonHeroFile = document.getElementById("season-hero-file");
   const seasonHeroInfo = document.getElementById("season-hero-info");
-  const seasonOutput = document.getElementById("season-output");
-  const seasonPublishBtn = document.getElementById("season-publish-btn");
+  const seasonsListHeading = document.getElementById("seasons-list-heading");
+  const seasonsListContainer = document.getElementById("seasons-list-container");
+  const seasonEditPhotoInput = document.getElementById("season-edit-photo-input");
+  const seasonsSaveBtn = document.getElementById("seasons-save-btn");
   const seasonSaveStatus = document.getElementById("season-save-status");
-  let pendingSeasonHero = null;
-
-  seasonHeroFile.addEventListener("change", async () => {
-    const f = seasonHeroFile.files?.[0];
-    if (!f) return;
-    try {
-      pendingSeasonHero = await compressPhotoToJpeg(f, 1400, 250);
-      seasonHeroInfo.classList.remove("hidden");
-      seasonHeroInfo.textContent = `已壓縮賽季代表照：${pendingSeasonHero.width}×${pendingSeasonHero.height}px（${pendingSeasonHero.sizeKB} KB）`;
-    } catch (err) { alert("照片壓縮失敗：" + err.message); }
-  });
 
   function splitLines(v) {
     return String(v || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   }
 
-  function buildSeasonObjectFromForm() {
+  seasonHeroFile.addEventListener("change", async () => {
+    const f = seasonHeroFile.files?.[0];
+    if (!f) return;
+    try {
+      pendingNewSeasonHero = await compressPhotoToJpeg(f, 1400, 250);
+      seasonHeroInfo.classList.remove("hidden");
+      seasonHeroInfo.textContent = `已壓縮賽季代表照：${pendingNewSeasonHero.width}×${pendingNewSeasonHero.height}px（${pendingNewSeasonHero.sizeKB} KB）`;
+    } catch (err) { alert("照片壓縮失敗：" + err.message); }
+  });
+
+  seasonEditPhotoInput.addEventListener("change", async () => {
+    const f = seasonEditPhotoInput.files?.[0];
+    if (!f || !seasonPhotoTarget) return;
+    const { idx, field } = seasonPhotoTarget;
+    const s = seasonsState[idx];
+    if (!s) return;
+    try {
+      const res = await compressPhotoToJpeg(f, 1400, 250);
+      const yrSlug = slugify(s.year || "season");
+      const suffix = field === "galleryImage" ? "-gallery" : "";
+      const repoPath = `assets/images/season-${yrSlug}${suffix}.jpg`;
+      pendingBinaryUploads.set(repoPath, { base64: dataUrlToBase64(res.dataUrl), previewDataUrl: res.dataUrl });
+      s[field] = `./${repoPath}`;
+      renderSeasonsManager();
+      seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+      seasonSaveStatus.classList.remove("hidden");
+      seasonSaveStatus.innerHTML = `<i class="fa-solid fa-image mr-1.5"></i>已為「<strong>${escAttr(s.year)} ${escAttr(s.gameName)}</strong>」準備好${field === "galleryImage" ? "實況代表照" : "機器人主照"}（${res.sizeKB} KB）！請點上方「<strong>一鍵發布到正式官網</strong>」。`;
+    } catch (err) {
+      alert("照片處理失敗：" + err.message);
+    } finally {
+      seasonEditPhotoInput.value = "";
+    }
+  });
+
+  function resolveSeasonPreviewImg(relPath) {
+    if (!relPath) return "";
+    const key = relPath.startsWith("./") ? relPath.slice(2) : "";
+    const staged = key ? pendingBinaryUploads.get(key) : null;
+    return staged ? staged.previewDataUrl : resolvePreviewPath(relPath);
+  }
+
+  function renderSeasonsManager() {
+    if (!seasonsListContainer) return;
+    seasonsListHeading.textContent = `現有歷年賽季專頁清單（共 ${seasonsState.length} 季）`;
+
+    seasonsListContainer.innerHTML = seasonsState.map((s, idx) => {
+      const isEditing = editingSeasonIdx === idx;
+      const heroSrc = resolveSeasonPreviewImg(s.heroImage);
+      const galSrc = resolveSeasonPreviewImg(s.galleryImage);
+      const hasVideo = Boolean(s.media && s.media.youtubeEmbedUrl);
+      const specs = s.specs || { mechanical: [], electrical: [], programming: [] };
+      const media = s.media || { youtubeEmbedUrl: "", youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632", githubUrl: "https://github.com/team7632", cadUrl: "", notebookSummary: "" };
+      const results = Array.isArray(s.results) ? s.results : [];
+
+      if (isEditing) {
+        return `
+          <div class="rounded-xl border-2 border-blue-500 bg-blue-50/30 p-4 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-blue-200/70">
+              <span class="text-xs font-extrabold text-blue-700"><i class="fa-solid fa-pen-to-square mr-1"></i>正在編輯 ${escAttr(s.year)} 賽季（${escAttr(s.gameName)}）</span>
+              <button type="button" data-se-done="${idx}" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition">
+                <i class="fa-solid fa-check mr-1"></i>完成此季編輯（收合）
+              </button>
+            </div>
+
+            <!-- 基本資訊 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">年份</label><input data-se-field="year" data-se-idx="${idx}" value="${escAttr(s.year)}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech font-bold" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">賽季主題</label><input data-se-field="gameName" data-se-idx="${idx}" value="${escAttr(s.gameName)}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">機型代號</label><input data-se-field="robotName" data-se-idx="${idx}" value="${escAttr(s.robotName)}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">狀態標籤</label><input data-se-field="status" data-se-idx="${idx}" value="${escAttr(s.status)}" placeholder="最新賽季／歷屆賽季" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs" /></div>
+            </div>
+
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">卡片一句話亮點（Tagline）</label><input data-se-field="tagline" data-se-idx="${idx}" value="${escAttr(s.tagline)}" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">賽季完整摘要（Summary）</label><textarea data-se-field="summary" data-se-idx="${idx}" rows="3" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs">${escAttr(s.summary)}</textarea></div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">本季賽制簡介（The Game）</label><textarea data-se-field="gameOverview" data-se-idx="${idx}" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs">${escAttr(s.gameOverview || "")}</textarea></div>
+
+            <!-- 機器人主照 & 賽季實況照 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-blue-200/60">
+              <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-slate-700">機器人代表主照（卡片封面）</span>
+                  <div class="flex gap-1">
+                    <button type="button" data-se-upload="${idx}:heroImage" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]"><i class="fa-solid fa-image mr-1"></i>${heroSrc ? "更換" : "上傳"}</button>
+                    ${heroSrc ? `<button type="button" data-se-clearimg="${idx}:heroImage" class="px-2 py-1 rounded bg-rose-50 text-rose-700 text-[11px]">移除</button>` : ""}
+                  </div>
+                </div>
+                ${heroSrc ? `<img src="${escAttr(heroSrc)}" class="w-full h-28 object-cover rounded-lg border border-slate-200" />` : '<div class="h-20 rounded-lg bg-slate-900 text-amber-300/70 text-[11px] flex items-center justify-center font-mono-tech">尚無照片（顯示黑金工程格紋底）</div>'}
+              </div>
+              <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-slate-700">賽季實況照（專頁底圖／圖庫）</span>
+                  <div class="flex gap-1">
+                    <button type="button" data-se-upload="${idx}:galleryImage" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px]"><i class="fa-solid fa-image mr-1"></i>${galSrc ? "更換" : "上傳"}</button>
+                    ${galSrc ? `<button type="button" data-se-clearimg="${idx}:galleryImage" class="px-2 py-1 rounded bg-rose-50 text-rose-700 text-[11px]">移除</button>` : ""}
+                  </div>
+                </div>
+                ${galSrc ? `<img src="${escAttr(galSrc)}" class="w-full h-28 object-cover rounded-lg border border-slate-200" />` : '<div class="h-20 rounded-lg bg-slate-100 text-slate-400 text-[11px] flex items-center justify-center">選填：上傳頒獎／團隊實況照</div>'}
+                <input data-se-field="galleryCaption" data-se-idx="${idx}" value="${escAttr(s.galleryCaption || "")}" placeholder="實況照圖說（選填）" class="w-full rounded border border-slate-200 px-2 py-1 text-[11px]" />
+              </div>
+            </div>
+
+            <!-- 影音與連結 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-blue-200/60">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">YouTube 精華影片（貼一般連結自動轉嵌入）</label><input data-se-media="youtubeEmbedUrl" data-se-idx="${idx}" value="${escAttr(media.youtubeEmbedUrl || "")}" placeholder="https://youtu.be/..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">GitHub 程式碼庫網址</label><input data-se-media="githubUrl" data-se-idx="${idx}" value="${escAttr(media.githubUrl || "")}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">TBA 官方戰績網址</label><input data-se-field="tbaSeasonUrl" data-se-idx="${idx}" value="${escAttr(s.tbaSeasonUrl || "")}" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tech Binder 技術手冊 PDF 連結（選填）</label><input data-se-field="techBinderUrl" data-se-idx="${idx}" value="${escAttr(s.techBinderUrl || "")}" placeholder="https://..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tech" /></div>
+            </div>
+            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">工程筆記與研發摘要</label><textarea data-se-media="notebookSummary" data-se-idx="${idx}" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">${escAttr(media.notebookSummary || "")}</textarea></div>
+
+            <!-- 機構 / 電控 / 程式三欄規格 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-blue-200/60">
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">機構亮點（每行一點）</label><textarea data-se-spec="mechanical" data-se-idx="${idx}" rows="4" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">${escAttr((specs.mechanical || []).join("\n"))}</textarea></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">電控亮點（每行一點）</label><textarea data-se-spec="electrical" data-se-idx="${idx}" rows="4" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">${escAttr((specs.electrical || []).join("\n"))}</textarea></div>
+              <div><label class="block text-[11px] font-bold text-slate-600 mb-1">程式亮點（每行一點）</label><textarea data-se-spec="programming" data-se-idx="${idx}" rows="4" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">${escAttr((specs.programming || []).join("\n"))}</textarea></div>
+            </div>
+
+            <!-- 比賽結果與獲獎紀錄 -->
+            <div class="space-y-2.5 pt-2 border-t border-blue-200/60">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-800"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>本季比賽結果與獲獎紀錄（${results.length} 場）</span>
+                <button type="button" data-se-add-res="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]"><i class="fa-solid fa-plus mr-1"></i>新增一場賽事</button>
+              </div>
+              <div class="space-y-2.5">
+                ${results.map((res, rIdx) => `
+                  <div class="rounded-lg bg-white border border-slate-200 p-3 space-y-2">
+                    <div class="flex items-center gap-2">
+                      <input data-se-res="event" data-se-idx="${idx}" data-r-idx="${rIdx}" value="${escAttr(res.event)}" placeholder="賽事名稱" class="flex-1 rounded border border-slate-300 px-2 py-1 text-xs font-bold" />
+                      <input data-se-res="ranking" data-se-idx="${idx}" data-r-idx="${rIdx}" value="${escAttr(res.ranking)}" placeholder="排名／聯盟紀錄" class="w-44 rounded border border-slate-300 px-2 py-1 text-xs" />
+                      <button type="button" data-se-del-res="${idx}:${rIdx}" class="px-2 py-1 rounded bg-rose-50 text-rose-700 text-xs" title="刪除此場賽事"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    ${(res.awards || []).map((aw, aIdx) => `
+                      <div class="pl-3 border-l-2 border-amber-300 space-y-1.5">
+                        <div class="flex items-center gap-2">
+                          <input data-se-aw="name" data-se-idx="${idx}" data-r-idx="${rIdx}" data-a-idx="${aIdx}" value="${escAttr(aw.name)}" placeholder="獎項名稱（或參賽里程碑）" class="flex-1 rounded border border-slate-200 px-2 py-1 text-xs font-semibold" />
+                          <label class="inline-flex items-center gap-1 text-[11px] text-slate-600 shrink-0 cursor-pointer">
+                            <input type="checkbox" data-se-aw-ms="${idx}:${rIdx}:${aIdx}" ${aw.isMilestone ? "checked" : ""} class="w-3.5 h-3.5 rounded text-blue-600" />
+                            <span>非獎項里程碑</span>
+                          </label>
+                        </div>
+                        <textarea data-se-aw="reason" data-se-idx="${idx}" data-r-idx="${rIdx}" data-a-idx="${aIdx}" rows="2" placeholder="獲獎關鍵原因或里程碑說明..." class="w-full rounded border border-slate-200 px-2 py-1 text-xs text-slate-600">${escAttr(aw.reason)}</textarea>
+                      </div>
+                    `).join("")}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-20 h-14 rounded-lg bg-slate-900 border border-slate-300 overflow-hidden shrink-0 flex items-center justify-center">
+              ${heroSrc ? `<img src="${escAttr(heroSrc)}" class="w-full h-full object-cover" />` : `<span class="font-mono-tech text-xs font-extrabold text-amber-300">${escAttr(s.year)}</span>`}
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono-tech text-xs font-extrabold px-2 py-0.5 rounded bg-slate-900 text-amber-300">${escAttr(s.year)}</span>
+                <span class="text-sm font-extrabold text-slate-900 truncate">${escAttr(s.gameName)}</span>
+                <span class="font-mono-tech text-[11px] text-slate-500">${escAttr(s.robotName)}</span>
+                ${hasVideo ? '<span class="text-[10px] font-bold text-red-600"><i class="fa-brands fa-youtube mr-0.5"></i>影片</span>' : ""}
+                ${!heroSrc ? '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">待補照片</span>' : ""}
+              </div>
+              <p class="text-xs text-slate-600 truncate">${escAttr(s.tagline || s.summary)}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-se-edit="${idx}" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 font-bold text-xs transition">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>編輯
+            </button>
+            <button type="button" data-se-move="up" data-se-idx="${idx}" ${idx === 0 ? "disabled" : ""} class="px-2 py-1.5 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" data-se-move="down" data-se-idx="${idx}" ${idx === seasonsState.length - 1 ? "disabled" : ""} class="px-2 py-1.5 rounded border border-slate-200 bg-white disabled:opacity-35 text-xs"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" data-se-del="${idx}" class="px-2 py-1.5 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    seasonsListContainer.querySelectorAll("[data-se-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => { editingSeasonIdx = Number(btn.dataset.seEdit); renderSeasonsManager(); });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-done]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingSeasonIdx = null;
+        renderSeasonsManager();
+        seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+        seasonSaveStatus.classList.remove("hidden");
+        seasonSaveStatus.innerHTML = '<i class="fa-solid fa-circle-info mr-1.5"></i>已暫存該賽季修改！請點上方「<strong>一鍵發布到正式官網</strong>」同步上線。';
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-field]").forEach((el) => {
+      el.addEventListener("input", () => { seasonsState[Number(el.dataset.seIdx)][el.dataset.seField] = el.value; });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-media]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const s = seasonsState[Number(el.dataset.seIdx)];
+        if (!s.media) s.media = { youtubeEmbedUrl: "", youtubeChannelUrl: "https://www.youtube.com/@FRCTeam-7632", githubUrl: "https://github.com/team7632", cadUrl: "", notebookSummary: "" };
+        const key = el.dataset.seMedia;
+        s.media[key] = key === "youtubeEmbedUrl" ? parseYoutubeUrls(el.value).embedUrl : el.value;
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-spec]").forEach((el) => {
+      el.addEventListener("input", () => {
+        const s = seasonsState[Number(el.dataset.seIdx)];
+        if (!s.specs) s.specs = { mechanical: [], electrical: [], programming: [] };
+        s.specs[el.dataset.seSpec] = splitLines(el.value);
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-res]").forEach((el) => {
+      el.addEventListener("input", () => {
+        seasonsState[Number(el.dataset.seIdx)].results[Number(el.dataset.rIdx)][el.dataset.seRes] = el.value;
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-aw]").forEach((el) => {
+      el.addEventListener("input", () => {
+        seasonsState[Number(el.dataset.seIdx)].results[Number(el.dataset.rIdx)].awards[Number(el.dataset.aIdx)][el.dataset.seAw] = el.value;
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-aw-ms]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const [sIdx, rIdx, aIdx] = chk.dataset.seAwMs.split(":").map(Number);
+        const aw = seasonsState[sIdx].results[rIdx].awards[aIdx];
+        if (chk.checked) aw.isMilestone = true;
+        else delete aw.isMilestone;
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-add-res]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = seasonsState[Number(btn.dataset.seAddRes)];
+        if (!Array.isArray(s.results)) s.results = [];
+        s.results.unshift({ event: `${s.year} 賽事名稱`, ranking: "參賽紀錄", awards: [{ name: "獎項或亮點", reason: "" }] });
+        renderSeasonsManager();
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-del-res]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [sIdx, rIdx] = btn.dataset.seDelRes.split(":").map(Number);
+        seasonsState[sIdx].results.splice(rIdx, 1);
+        renderSeasonsManager();
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-upload]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [idxStr, field] = btn.dataset.seUpload.split(":");
+        seasonPhotoTarget = { idx: Number(idxStr), field };
+        seasonEditPhotoInput.click();
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-clearimg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [idxStr, field] = btn.dataset.seClearimg.split(":");
+        seasonsState[Number(idxStr)][field] = "";
+        renderSeasonsManager();
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.seIdx);
+        const swap = btn.dataset.seMove === "up" ? i - 1 : i + 1;
+        if (swap < 0 || swap >= seasonsState.length) return;
+        [seasonsState[i], seasonsState[swap]] = [seasonsState[swap], seasonsState[i]];
+        if (editingSeasonIdx === i) editingSeasonIdx = swap;
+        else if (editingSeasonIdx === swap) editingSeasonIdx = i;
+        renderSeasonsManager();
+      });
+    });
+    seasonsListContainer.querySelectorAll("[data-se-del]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.seDel);
+        if (!confirm(`確定刪除 ${seasonsState[i].year} 賽季專頁嗎？`)) return;
+        seasonsState.splice(i, 1);
+        if (editingSeasonIdx === i) editingSeasonIdx = null;
+        else if (editingSeasonIdx !== null && editingSeasonIdx > i) editingSeasonIdx--;
+        renderSeasonsManager();
+      });
+    });
+  }
+
+  seasonForm.addEventListener("submit", (e) => {
+    e.preventDefault();
     const fd = new FormData(seasonForm);
     const yr = String(fd.get("year") || "2027").trim();
     const evParts = String(fd.get("eventName") || "").split("｜");
     const yt = parseYoutubeUrls(fd.get("youtubeUrl"));
-    const heroRelPath = pendingSeasonHero ? `./assets/images/season-${yr}.jpg` : "";
-    return {
+    let heroRelPath = "";
+    if (pendingNewSeasonHero) {
+      const repoPath = `assets/images/season-${slugify(yr)}.jpg`;
+      pendingBinaryUploads.set(repoPath, { base64: dataUrlToBase64(pendingNewSeasonHero.dataUrl), previewDataUrl: pendingNewSeasonHero.dataUrl });
+      heroRelPath = `./${repoPath}`;
+    }
+    const newSeason = {
       year: yr,
       gameName: String(fd.get("gameName") || "NEW SEASON").trim(),
       robotName: String(fd.get("robotName") || `7632-${yr}`).trim(),
@@ -2076,6 +2358,7 @@
       status: "最新賽季",
       heroImage: heroRelPath,
       tbaSeasonUrl: `https://www.thebluealliance.com/team/7632/${yr}`,
+      techBinderUrl: "",
       summary: String(fd.get("summary") || "").trim(),
       specs: {
         mechanical: splitLines(fd.get("mech")),
@@ -2097,51 +2380,49 @@
         notebookSummary: "收錄本賽季機器人設計、測試除錯與國際賽實戰紀錄。"
       }
     };
-  }
+    seasonsState.forEach((s) => { if (s.status === "最新賽季") s.status = "歷屆賽季"; });
+    const existIdx = seasonsState.findIndex((s) => String(s.year) === String(yr));
+    if (existIdx !== -1) seasonsState[existIdx] = newSeason;
+    else seasonsState.unshift(newSeason);
 
-  seasonForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    seasonOutput.textContent = JSON.stringify(buildSeasonObjectFromForm(), null, 2) + ",";
+    seasonForm.reset();
+    pendingNewSeasonHero = null;
+    seasonHeroInfo.classList.add("hidden");
+    renderSeasonsManager();
+    seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-blue-50 text-blue-900 border border-blue-200";
+    seasonSaveStatus.classList.remove("hidden");
+    seasonSaveStatus.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5"></i>已將 <strong>${escAttr(yr)} 賽季</strong> 加入清單頂部！請點上方「<strong>一鍵發布到正式官網</strong>」。`;
   });
-  document.getElementById("copy-season-btn").addEventListener("click", () => navigator.clipboard.writeText(seasonOutput.textContent));
 
-  seasonPublishBtn.addEventListener("click", async () => {
-    if (!seasonForm.reportValidity()) return;
-    const newSeason = buildSeasonObjectFromForm();
-    seasonOutput.textContent = JSON.stringify(newSeason, null, 2) + ",";
+  document.getElementById("seasons-copy-btn")?.addEventListener("click", () => {
+    navigator.clipboard.writeText("seasons: " + JSON.stringify(seasonsState, null, 2) + ",");
+  });
 
-    seasonPublishBtn.disabled = true;
-    seasonPublishBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在發布新賽季...';
+  seasonsSaveBtn?.addEventListener("click", async () => {
+    seasonsSaveBtn.disabled = true;
+    seasonsSaveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在上傳照片並發布...';
     try {
-      const extraFiles = pendingSeasonHero
-        ? [{ path: `assets/images/season-${newSeason.year}.jpg`, base64: dataUrlToBase64(pendingSeasonHero.dataUrl) }]
-        : [];
+      const extraFiles = [];
+      for (const [p, v] of pendingBinaryUploads.entries()) {
+        if (p.startsWith("assets/images/season-")) extraFiles.push({ path: p, base64: v.base64 });
+      }
       const res = await publishSiteDataUpdate(
-        `Add ${newSeason.year} season (${newSeason.gameName}) via Pit Crew Studio`,
-        (code) => {
-          const cur = validateSiteDataCode(code);
-          const nextSeasons = JSON.parse(JSON.stringify(cur.seasons || []));
-          nextSeasons.forEach((s) => { if (s.status === "最新賽季") s.status = "歷屆賽季"; });
-          const existIdx = nextSeasons.findIndex((s) => String(s.year) === String(newSeason.year));
-          if (existIdx !== -1) nextSeasons[existIdx] = newSeason;
-          else nextSeasons.unshift(newSeason);
-          return replaceBlock(code, /\r?\n  seasons:\s*\[/, "[", "]", nextSeasons, "  ");
-        },
+        `Update seasons archive (${seasonsState.length} seasons) via Pit Crew Studio`,
+        (code) => replaceBlock(code, /\r?\n  seasons:\s*\[/, "[", "]", seasonsState, "  "),
         extraFiles
       );
-      pendingSeasonHero = null;
-      seasonHeroFile.value = "";
-      seasonHeroInfo.classList.add("hidden");
+      extraFiles.forEach((f) => pendingBinaryUploads.delete(f.path));
+      renderSeasonsManager();
       seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-emerald-50 text-emerald-800 border border-emerald-200";
       seasonSaveStatus.classList.remove("hidden");
-      seasonSaveStatus.innerHTML = renderPublishSuccessHtml(res, `#season/${newSeason.year}`, `已建立 ${newSeason.year} 賽季專頁！`);
+      seasonSaveStatus.innerHTML = renderPublishSuccessHtml(res, "#seasons", `已更新全部 ${seasonsState.length} 個賽季專頁${extraFiles.length ? `（含 ${extraFiles.length} 張照片）` : ""}！`);
     } catch (err) {
       seasonSaveStatus.className = "text-sm font-semibold rounded-xl p-4 bg-rose-50 text-rose-700 border border-rose-200";
       seasonSaveStatus.classList.remove("hidden");
       seasonSaveStatus.textContent = "發布失敗：" + err.message;
     } finally {
-      seasonPublishBtn.disabled = false;
-      seasonPublishBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵新增並發布至官網';
+      seasonsSaveBtn.disabled = false;
+      seasonsSaveBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>一鍵發布到正式官網';
     }
   });
 
@@ -2206,6 +2487,8 @@
     renderSponsorsManager();
     eventsState = SITE_DATA?.events ? JSON.parse(JSON.stringify(SITE_DATA.events)) : [];
     renderEventsManager();
+    seasonsState = SITE_DATA?.seasons ? JSON.parse(JSON.stringify(SITE_DATA.seasons)) : [];
+    renderSeasonsManager();
     loadQuickSettings();
   }
 
